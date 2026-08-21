@@ -1,0 +1,32 @@
+name: پیشنهاد قابلیت
+description: ایده‌ای برای بهترشدن افزونه پیشنهاد کنید
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: مسئله یا نیاز
+      description: این قابلیت چه مشکلی را برای کاربر حل می‌کند؟
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: راه‌حل پیشنهادی
+      description: تجربه کاربری مطلوب را توضیح دهید.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: راه‌حل‌های جایگزین
+      description: اگر راه دیگری را امتحان کرده‌اید یا در نظر دارید، بنویسید.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: تأیید نهایی
+      options:
+        - label: Issues موجود را برای پیشنهاد مشابه جست‌وجو کرده‌ام.
+          required: true

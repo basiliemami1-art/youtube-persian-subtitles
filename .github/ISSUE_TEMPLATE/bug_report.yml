@@ -1,0 +1,75 @@
+name: گزارش اشکال
+description: رفتاری را گزارش کنید که درست کار نمی‌کند
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ممنون که برای بهترشدن افزونه وقت می‌گذارید. پیش از ارسال، کلید API و اطلاعات شخصی را از متن و لاگ حذف کنید.
+  - type: input
+    id: chrome-version
+    attributes:
+      label: نسخه Chrome و سیستم‌عامل
+      placeholder: "Chrome 140 — Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: video-url
+    attributes:
+      label: نشانی ویدیوی نمونه
+      description: در صورت عمومی‌بودن ویدیو، URL آن را وارد کنید.
+      placeholder: "https://www.youtube.com/watch?v=..."
+  - type: dropdown
+    id: engine
+    attributes:
+      label: موتور ترجمه
+      options:
+        - Gemini
+        - OpenRouter
+        - DeepSeek
+        - Anthropic
+        - YouTube / Google Translate
+        - LibreTranslate
+        - بدون ارتباط با ترجمه
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: مراحل بازتولید
+      description: دقیقاً چه کارهایی انجام دادید؟
+      placeholder: |
+        1. افزونه را فعال کردم
+        2. ویدیو را باز کردم
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: رفتار مورد انتظار
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: رفتار واقعی و پیام خطا
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: لاگ مرتبط
+      description: کلیدها و اطلاعات حساس را حذف کنید؛ متن در قالب کد نمایش داده می‌شود.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: تأیید نهایی
+      options:
+        - label: کلید API یا اطلاعات شخصی در گزارش نگذاشته‌ام.
+          required: true
+        - label: Issues موجود را برای گزارش تکراری جست‌وجو کرده‌ام.
+          required: true

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: گزارش امنیتی
+    url: https://github.com/basiliemami1-art/youtube-persian-subtitles/security/advisories/new
+    about: آسیب‌پذیری‌ها و کلیدهای افشاشده را خصوصی گزارش کنید.

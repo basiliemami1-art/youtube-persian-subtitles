@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>زیرنویس فارسی یوتیوب</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>زیرنویس فارسی یوتیوب</h1>
+    <div class="status-row">
+      <span id="statusDot" class="dot dot-idle"></span>
+      <span id="statusText">در حال بررسی…</span>
+    </div>
+    <div class="progress-track" id="progressTrack" hidden>
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </header>
+
+  <main id="controls">
+    <!-- فعال / غیرفعال -->
+    <div class="row">
+      <label class="row-label" for="enabledToggle">ترجمه فارسی</label>
+      <label class="switch">
+        <input type="checkbox" id="enabledToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- انتخاب زبان مبدأ (ترک زیرنویس) -->
+    <div class="row column">
+      <label class="row-label" for="trackSelect">زبان مبدأ (ترک زیرنویس)</label>
+      <select id="trackSelect">
+        <option value="auto">خودکار (پیشنهادی)</option>
+      </select>
+    </div>
+
+    <!-- اندازه فونت -->
+    <div class="row column">
+      <label class="row-label" for="fontSizeRange">
+        اندازه فونت: <span id="fontSizeValue">22</span> پیکسل
+      </label>
+      <input type="range" id="fontSizeRange" min="14" max="36" step="1" />
+    </div>
+
+    <!-- پس‌زمینه زیرنویس -->
+    <div class="row">
+      <label class="row-label" for="bgToggle">پس‌زمینه زیرنویس</label>
+      <label class="switch">
+        <input type="checkbox" id="bgToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- نمایش تدریجی همگام با گفتار -->
+    <div class="row">
+      <label class="row-label" for="revealToggle">نمایش تدریجی همگام با گفتار</label>
+      <label class="switch">
+        <input type="checkbox" id="revealToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- موتور ترجمه -->
+    <div class="row column">
+      <label class="row-label" for="engineSelect">موتور ترجمه</label>
+      <select id="engineSelect">
+        <option value="gemini">هوش مصنوعی رایگان (Gemini) — کیفیت حرفه‌ای ✦</option>
+        <option value="deepseek">هوش مصنوعی DeepSeek — ارزان و باکیفیت</option>
+        <option value="openrouter">OpenRouter — یک توکن، همهٔ مدل‌های حرفه‌ای ★</option>
+        <option value="claude">هوش مصنوعی Anthropic (پولی، بالاترین کیفیت)</option>
+        <option value="auto">خودکار — مترجم یوتیوب، سپس گوگل (رایگان، ماشینی)</option>
+        <option value="google">Google Translate (رایگان، ماشینی)</option>
+        <option value="libre">LibreTranslate (سرور شخصی / کلید API)</option>
+      </select>
+    </div>
+
+    <!-- تنظیمات Gemini رایگان (فقط وقتی انتخاب شده) -->
+    <div id="geminiConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="geminiApiKey">کلید Gemini API (رایگان)</label>
+        <input type="password" id="geminiApiKey" dir="ltr" placeholder="AIza..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="geminiModel">مدل</label>
+        <select id="geminiModel">
+          <option value="gemini-3.6-flash">Gemini 3.6 Flash — جدیدترین، بهترین کیفیت (پیشنهادی)</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash — نسل قبل</option>
+          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite — سبک‌ترین، سقف رایگان بالا</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          کلید رایگان (بدون کارت بانکی) از <span dir="ltr">aistudio.google.com/apikey</span> بگیرید.
+          کیفیت مثل مترجم انسانی و بسیار بهتر از گوگل ترنسلیت.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات OpenRouter (فقط وقتی انتخاب شده) -->
+    <div id="openrouterConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="openrouterApiKey">توکن OpenRouter</label>
+        <input type="password" id="openrouterApiKey" dir="ltr" placeholder="sk-or-v1-..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="openrouterModel">مدل (از فهرست انتخاب یا دستی وارد کنید)</label>
+        <input type="text" id="openrouterModel" dir="ltr" list="orModelList"
+               placeholder="anthropic/claude-opus-5" spellcheck="false" />
+        <datalist id="orModelList">
+          <option value="anthropic/claude-opus-5">بهترین کیفیت ترجمه</option>
+          <option value="anthropic/claude-fable-5">قوی‌ترین مدل</option>
+          <option value="anthropic/claude-sonnet-5">متعادل</option>
+          <option value="google/gemini-3.7-flash">ارزان و بسیار خوب</option>
+          <option value="google/gemini-3.6-flash">نسل قبل</option>
+          <option value="openai/gpt-5.6-luna">ارزان</option>
+          <option value="x-ai/grok-4.6">جایگزین</option>
+          <option value="deepseek/deepseek-v4-flash">ارزان‌ترین</option>
+        </datalist>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          توکن از <span dir="ltr">openrouter.ai/keys</span> گرفته می‌شود. با یک توکن به مدل‌های
+          همهٔ شرکت‌ها دسترسی دارید؛ برای ترجمهٔ بسیار تمیز، مدل
+          <span dir="ltr">anthropic/claude-opus-5</span> پیشنهاد می‌شود.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات DeepSeek (فقط وقتی انتخاب شده) -->
+    <div id="deepseekConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="deepseekApiKey">کلید DeepSeek API</label>
+        <input type="password" id="deepseekApiKey" dir="ltr" placeholder="sk-..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="deepseekModel">مدل</label>
+        <select id="deepseekModel">
+          <option value="deepseek-v4-flash">DeepSeek V4 Flash — سریع و ارزان (پیشنهادی)</option>
+          <option value="deepseek-v4-pro">DeepSeek V4 Pro — قوی‌تر</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          کلید از <span dir="ltr">platform.deepseek.com</span> گرفته می‌شود.
+          حالت «تفکر» برای ترجمه خاموش است تا سریع و کم‌هزینه باشد.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات هوش مصنوعی Anthropic (فقط وقتی انتخاب شده) -->
+    <div id="claudeConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="claudeApiKey">کلید Anthropic API</label>
+        <input type="password" id="claudeApiKey" dir="ltr" placeholder="sk-ant-..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="claudeModel">مدل</label>
+        <select id="claudeModel">
+          <option value="claude-opus-4-8">Opus 4.8 — بهترین کیفیت</option>
+          <option value="claude-sonnet-5">Sonnet 5 — متعادل</option>
+          <option value="claude-haiku-4-5">Haiku 4.5 — سریع و ارزان</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          کلید از <span dir="ltr">console.anthropic.com</span> گرفته می‌شود. هزینهٔ ترجمه بر اساس مصرف از حساب شما کسر می‌شود.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات LibreTranslate (فقط وقتی انتخاب شده) -->
+    <div id="libreConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="libreUrl">آدرس سرور LibreTranslate</label>
+        <input type="text" id="libreUrl" dir="ltr" placeholder="https://libretranslate.com" />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="libreApiKey">کلید API (در صورت نیاز)</label>
+        <input type="text" id="libreApiKey" dir="ltr" placeholder="API Key" />
+      </div>
+    </div>
+
+    <button id="retryBtn" class="retry-btn">تلاش دوباره</button>
+  </main>
+
+  <footer class="footer">
+    <span id="footerHint">فقط ویدیوهای دارای زیرنویس (CC) پشتیبانی می‌شوند</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

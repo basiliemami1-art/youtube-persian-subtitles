@@ -1,0 +1,155 @@
+/*
+ * overlay.css — استایل زیرنویس فارسی روی پخش‌کننده یوتیوب
+ * overlay داخل #movie_player قرار می‌گیرد تا در حالت تمام‌صفحه هم دیده شود.
+ * جایگاه: سمت راست و پایین تصویر؛ وقتی کنترل‌های پخش‌کننده پنهان می‌شوند
+ * (ytp-autohide) زیرنویس هم پایین‌تر می‌رود تا کمترین مزاحمت را داشته باشد.
+ */
+
+.pfs-overlay {
+  position: absolute;
+  right: 2.5%;
+  left: 2.5%; /* دامنه کامل: از راست شروع و تا انتهای چپ تصویر ادامه می‌یابد */
+  bottom: 58px; /* بالاتر از نوار کنترل، وقتی کنترل‌ها پیدا هستند */
+  z-index: 60;
+  pointer-events: none; /* مزاحم کلیک روی پخش‌کننده نشود */
+  text-align: right;
+  direction: rtl;
+  /*
+   * ظاهر/محوشدنِ نرمِ کل زیرنویس با opacity (نه display) تا میان خط‌ها و
+   * هنگام سکوت، به‌جای پرش ناگهانی، به‌آرامی محو شود.
+   */
+  display: block;
+  opacity: 0;
+  transition: opacity 0.28s ease, bottom 0.3s ease;
+}
+
+.pfs-overlay.pfs-visible {
+  opacity: 1;
+}
+
+/* کنترل‌ها پنهان → زیرنویس پایین‌تر برود */
+#movie_player.ytp-autohide .pfs-overlay {
+  bottom: 14px;
+}
+
+.pfs-text {
+  display: inline-flex;
+  flex-wrap: nowrap; /* تک‌خطی: کل جمله در یک خط، بدون شکستن */
+  justify-content: flex-start; /* در RTL یعنی چینش از راست */
+  column-gap: 0.32em;
+  /*
+   * تک‌خطی و تمام‌عرض: جمله از لبهٔ راست تا هر جا لازم باشد (تا نزدیک لبهٔ چپ)
+   * امتداد می‌یابد. اگر بلندتر از عرضِ در دسترس شود، JS اندازهٔ فونت را کم می‌کند
+   * تا در همان یک خط جا شود (fitOneLine در content.js) — نه شکستن، نه بیرون‌زدن.
+   * فضای عمودی کمتری اشغال می‌شود چون همیشه یک خط است.
+   */
+  white-space: nowrap;
+  /*
+   * فونت: اول فونت‌های فارسیِ باکیفیت (اگر روی سیستم نصب باشند)، بعد
+   * فونت‌های سیستمیِ خوش‌فرمِ فارسی. برای خط فارسی هرگز letter-spacing
+   * نمی‌گذاریم چون اتصال حروف را خراب می‌کند.
+   */
+  font-family: 'Vazirmatn', 'Vazir', 'Shabnam', 'Sahel', 'IRANSans', 'IRANYekan',
+    'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-size: var(--pfs-font-size, 22px);
+  font-weight: 600;
+  line-height: 1.4; /* یک خط جمع‌وجور */
+  letter-spacing: normal;
+  color: #fdfdff;
+  /*
+   * پس‌زمینه: گرادیانِ عمودیِ بسیار ملایم به‌جای رنگِ تخت — عمقِ بیشتر و
+   * ظاهر تمیزتر. عمداً بدون backdrop-filter (بلورِ پشت‌زمینه روی ویدیوی در
+   * حال پخش هر فریم دوباره محاسبه می‌شود و افت فریم می‌دهد). این‌ها همه
+   * استاتیک‌اند و روی هر فریم هزینه‌ای ندارند.
+   */
+  background: linear-gradient(180deg, rgba(14, 14, 22, 0.44), rgba(8, 8, 14, 0.54));
+  padding: 0.22em 0.8em; /* عمودیِ کم‌تر تا نوارِ زیرنویس باریک و کم‌جا باشد */
+  border-radius: 0.4em;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); /* کمی جدا شدن از تصویر */
+  /*
+   * سایهٔ متن سه‌لایه: لبهٔ کاملاً واضح + عمقِ نزدیک + هالهٔ نرم.
+   * نتیجه: متن روی هر پس‌زمینه‌ای تیز و خوانا، بدون ظاهرِ تار.
+   */
+  text-shadow:
+    0 0 1px rgba(0, 0, 0, 0.9),
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/*
+ * نمایش تدریجی — نسخهٔ آرام و بی‌حرکت (ضدِ سردرد):
+ * همهٔ کلمه‌ها از همان ابتدا در چیدمان حاضرند (فضایشان رزرو است)، پس با آشکار
+ * شدنِ هر کلمه هیچ «پرش/بازچینش» رخ نمی‌دهد. آشکارسازی فقط با opacity و به‌نرمی
+ * است — بدون لغزش، بدون بلور، بدون تأخیر پلکانی. حرکتی که چشم را خسته کند وجود
+ * ندارد؛ فقط کلمه‌ها سرِ جای خودشان به‌آرامی روشن می‌شوند.
+ */
+.pfs-word {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pfs-word.pfs-word-on {
+  opacity: 1;
+}
+
+/* اگر کاربر «کاهش حرکت» سیستم را روشن کرده باشد، محوشدگی‌ها هم سریع‌تر/کم‌تر */
+@media (prefers-reduced-motion: reduce) {
+  .pfs-overlay {
+    transition: opacity 0.15s linear, bottom 0.3s ease;
+  }
+  .pfs-word {
+    transition: opacity 0.15s linear;
+  }
+}
+
+/* حالت بدون پس‌زمینه: خوانایی کاملاً با سایهٔ چندلایه تأمین می‌شود */
+.pfs-overlay.pfs-no-bg .pfs-text {
+  background: none;
+  box-shadow: none;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.95),
+    0 0 5px rgba(0, 0, 0, 0.85),
+    0 1px 3px rgba(0, 0, 0, 0.95),
+    0 3px 14px rgba(0, 0, 0, 0.6);
+}
+
+/* حالت تمام‌صفحه: فونت بزرگ‌تر و فاصله متناسب */
+#movie_player.ytp-fullscreen .pfs-text {
+  font-size: calc(var(--pfs-font-size, 22px) * 1.4);
+}
+
+#movie_player.ytp-fullscreen .pfs-overlay {
+  bottom: 74px;
+}
+
+#movie_player.ytp-fullscreen.ytp-autohide .pfs-overlay {
+  bottom: 22px;
+}
+
+/* هنگام فعال‌سازی برنامه‌ایِ زیرنویس برای شنود، زیرنویس بومی player موقتاً پنهان شود */
+#movie_player.pfs-hide-native .ytp-caption-window-container {
+  visibility: hidden !important;
+}
+
+/* پیام‌های وضعیت (toast) گوشه پخش‌کننده */
+.pfs-toast {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 61;
+  pointer-events: none;
+  direction: rtl;
+  font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(20, 20, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 8px 14px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pfs-toast.pfs-toast-visible {
+  opacity: 1;
+}
