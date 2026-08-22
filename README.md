@@ -9,9 +9,13 @@
 و کلمه‌به‌کلمه هماهنگ با گفتارِ گوینده روی ویدیو نشان می‌دهد.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/github/v/release/basiliemami1-art/youtube-persian-subtitles?label=version&color=brightgreen)](https://github.com/basiliemami1-art/youtube-persian-subtitles/releases/latest)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-blue)
 ![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-orange)
 ![No build step](https://img.shields.io/badge/build-none-lightgrey)
+
+<a href="https://github.com/basiliemami1-art/youtube-persian-subtitles/releases/latest/download/youtube-persian-subtitles.zip"><img src=".github/assets/download-latest.svg" alt="دانلود آخرین نسخه ZIP" height="46"></a>
+<a href="https://github.com/basiliemami1-art/youtube-persian-subtitles/releases"><img src=".github/assets/all-releases.svg" alt="مشاهدهٔ همهٔ نسخه‌ها" height="46"></a>
 
 </div>
 
@@ -36,14 +40,31 @@
 > 🔐 **هیچ کلید API در این مخزن نیست.** کلید شما فقط در storage مرورگر خودتان
 > ذخیره می‌شود و مستقیماً از سرویس‌ورکر به سرویس مربوطه می‌رود.
 
-## نصب سریع
+## دانلود و نصب سریع
+
+<div align="center">
+
+<a href="https://github.com/basiliemami1-art/youtube-persian-subtitles/releases/latest/download/youtube-persian-subtitles.zip"><img src=".github/assets/download-latest.svg" alt="دانلود آخرین نسخه برای Chrome، Edge و Brave" height="54"></a>
+
+</div>
+
+1. دکمهٔ بالا را بزنید و فایل ZIP آخرین نسخه را دانلود کنید.
+2. فایل را از حالت فشرده خارج کنید.
+3. در مرورگر به `chrome://extensions` بروید.
+4. **Developer mode** را روشن کنید.
+5. **Load unpacked** را بزنید و پوشهٔ `youtube-persian-subtitles` را انتخاب کنید.
+6. تب‌های یوتیوبی را که از قبل باز بوده‌اند یک‌بار تازه کنید.
+
+فایل‌های همهٔ نسخه‌ها همراه با checksum در [بخش Releases](https://github.com/basiliemami1-art/youtube-persian-subtitles/releases) نگهداری می‌شوند.
+
+### نصب از کد منبع
 
 ```bash
 git clone https://github.com/basiliemami1-art/youtube-persian-subtitles.git
 ```
 
-سپس در Chrome: `chrome://extensions` ← **Developer mode** ← **Load unpacked** ←
-انتخاب همین پوشه. (راهنمای کامل: [نصب در Chrome](#نصب-در-chrome-developer-mode))
+پس از کلون، مراحل ۳ تا ۶ بالا را با پوشهٔ کلون‌شده انجام دهید.
+(راهنمای کامل: [نصب در Chrome](#نصب-در-chrome-developer-mode))
 
 برای بهترین کیفیت، یک کلید **رایگان** Gemini از
 [aistudio.google.com/apikey](https://aistudio.google.com/apikey) بسازید و در
@@ -108,7 +129,8 @@ youtube-persian-subtitles/
 1. Chrome را باز کنید و به آدرس `chrome://extensions` بروید.
 2. کلید **Developer mode** را در گوشه بالا-راست روشن کنید.
 3. روی **Load unpacked** کلیک کنید.
-4. پوشه‌ای که مخزن را در آن clone کرده‌اید انتخاب کنید (پوشه‌ای که `manifest.json` مستقیماً داخل آن است).
+4. پوشهٔ خارج‌شده از ZIP یا پوشه‌ای که مخزن را در آن clone کرده‌اید انتخاب کنید
+   (پوشه‌ای که `manifest.json` مستقیماً داخل آن است).
 5. تب‌های یوتیوبی که از قبل باز بوده‌اند را یک‌بار رفرش کنید (F5).
 
 ## روش تست
