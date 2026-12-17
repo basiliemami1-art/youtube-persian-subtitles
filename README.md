@@ -7,7 +7,7 @@
 افزونهٔ Chrome که زیرنویس (CC) ویدیو را می‌گیرد، با هوش مصنوعی و **زمینهٔ کامل ویدیو**
 به فارسی ترجمه می‌کند و دقیق و خوانا روی خود ویدیو نشان می‌دهد.
 
-[![Version](https://img.shields.io/github/v/release/basiliemami1-art/youtube-persian-subtitles?label=%D9%86%D8%B3%D8%AE%D9%87&style=for-the-badge&color=ff3b5c)](https://github.com/basiliemami1-art/youtube-persian-subtitles/releases/latest)
+[![Version](https://img.shields.io/github/v/release/basiliemami1-art/youtube-persian-subtitles?label=version&style=for-the-badge&color=ff3b5c)](https://github.com/basiliemami1-art/youtube-persian-subtitles/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/basiliemami1-art/youtube-persian-subtitles/test.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/basiliemami1-art/youtube-persian-subtitles/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2dd4bf?style=for-the-badge)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
@@ -16,7 +16,7 @@
 <a href="https://github.com/basiliemami1-art/youtube-persian-subtitles/releases/latest/download/youtube-persian-subtitles.zip"><img src=".github/assets/download-latest.svg" alt="دانلود آخرین نسخه ZIP" height="46"></a>
 <a href="https://github.com/basiliemami1-art/youtube-persian-subtitles/releases"><img src=".github/assets/all-releases.svg" alt="مشاهدهٔ همهٔ نسخه‌ها" height="46"></a>
 
-**[ویژگی‌ها](#-چرا-این-افزونه) · [چطور کار می‌کند](#-چطور-کار-میکند) · [نصب](#-دانلود-و-نصب-سریع) · [موتورهای ترجمه](#موتورهای-ترجمه) · [حریم خصوصی](#-حریم-خصوصی) · [مشارکت](#-مشارکت)**
+**[ویژگی‌ها](#-چرا-این-افزونه) · [چطور کار می‌کند](#-چطور-کار-می‌کند) · [نصب](#-دانلود-و-نصب-سریع) · [موتورهای ترجمه](#موتورهای-ترجمه) · [حریم خصوصی](#-حریم-خصوصی) · [مشارکت](#-مشارکت)**
 
 </div>
 
