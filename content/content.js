@@ -48,15 +48,11 @@
     progressiveReveal: false,
     engine: 'gemini', // gemini | deepseek | claude | auto | google | libre
     libreUrl: 'https://libretranslate.com',
-    libreApiKey: '',
-    claudeApiKey: '', // کلید Anthropic برای ترجمه هوش مصنوعی (پولی، بالاترین کیفیت)
+    // کلیدهای API این‌جا نیستند: در storage.local و فقط در دسترس background.js‌اند
     claudeModel: 'claude-opus-4-8', // claude-opus-4-8 | claude-sonnet-5 | claude-haiku-4-5
-    geminiApiKey: '', // کلید Google Gemini (رایگان، کیفیت حرفه‌ای)
     // gemini-3.6-flash | gemini-2.5-flash | gemini-2.5-flash-lite
     geminiModel: 'gemini-3.6-flash',
-    deepseekApiKey: '', // کلید DeepSeek (ارزان، باکیفیت)
     deepseekModel: 'deepseek-v4-flash', // deepseek-v4-flash | deepseek-v4-pro
-    openrouterApiKey: '', // توکن OpenRouter (دسترسی به مدل‌های همهٔ شرکت‌ها)
     openrouterModel: 'anthropic/claude-opus-5'
   };
 
@@ -77,13 +73,24 @@
   const GROUP_MAX_GAP_MS = 900; // مکث بیشتر از این = واحد جدید
   // پایان جمله در زبان‌های لاتین و فارسی/عربی (با احتساب گیومه/پرانتز بسته)
   const SENTENCE_END_RE = /[.!?…؟][”"'»)\]]?\s*$/;
-  // کف اندازهٔ فونت هنگام کوچک‌کردنِ خودکار برای جا شدنِ جمله در یک خط (px)
-  const MIN_SUBTITLE_FONT = 13;
+  // کف اندازهٔ فونت هنگام کوچک‌کردنِ خودکار برای جا شدنِ جمله در دو خط (px)
+  const MIN_SUBTITLE_FONT = 14;
+  const MAX_SUBTITLE_LINES = 2; // استاندارد زیرنویس: حداکثر دو خط
+  // فاصلهٔ کوتاهِ پیش از خط بعدی، تا زیرنویسِ ماندگار به خط بعدی نچسبد
+  const LINGER_GAP_MS = 120;
 
   // ---- واژه‌نامه و زمینهٔ ویدیو (برای دقتِ بالاترِ ترجمه) ----
   const GLOSSARY_MAX_LINES = 220; // سقف خط‌های نمونه‌برداری‌شده از کل ویدیو
   const GLOSSARY_MAX_CHARS = 11000; // سقف کاراکترِ نمونه
   const PREV_CONTEXT_LINES = 3; // چند خطِ قبل به‌عنوان زمینهٔ پیوستگی
+  const NEXT_CONTEXT_LINES = 3; // چند خطِ بعد (ادامهٔ جمله) به‌عنوان زمینه
+
+  // ---- سرعت و پایداری ترجمه ----
+  // دستهٔ اول کوچک است تا زیرنویسِ محلِ تماشا زود برسد؛ هم‌زمان با ساخت واژه‌نامه
+  const FIRST_BATCH_SIZE = 8;
+  // پس از این تعداد شکستِ پیاپی، سرویس احتمالاً از دسترس خارج است؛ ادامه نده
+  const MAX_CONSECUTIVE_FAILURES = 3;
+  const FAILED_RETRY_DELAY_MS = 4000; // مکث پیش از تلاش دوباره روی دسته‌های شکست‌خورده
 
   /*
    * موتورهای مدل‌زبانی چند خطِ پیوسته را با هم و با انسجام ترجمه می‌کنند.
@@ -92,14 +99,18 @@
    */
   const llmBatchSize = () => 25;
 
-  // آیا موتور فعلی برای کار کردن به کلید API نیاز دارد و کلید خالی است؟
-  function missingApiKey() {
-    const s = state.settings;
-    if (s.engine === 'gemini') return !s.geminiApiKey.trim();
-    if (s.engine === 'claude') return !s.claudeApiKey.trim();
-    if (s.engine === 'deepseek') return !s.deepseekApiKey.trim();
-    if (s.engine === 'openrouter') return !s.openrouterApiKey.trim();
-    return false;
+  /**
+   * آیا موتور فعلی کلید API لازم دارد و کلید خالی است؟ فقط «بله/نه» از background
+   * پرسیده می‌شود؛ خودِ کلید هرگز به این اسکریپت (که روی صفحهٔ یوتیوب است) نمی‌آید.
+   */
+  async function missingApiKey() {
+    if (!LLM_ENGINES.includes(state.settings.engine)) return false;
+    try {
+      const res = await chrome.runtime.sendMessage({ type: 'KEY_STATUS', engine: state.settings.engine });
+      return !!(res && res.ok && !res.hasKey);
+    } catch {
+      return false; // اگر نشد پرسید، ترجمه خودش خطای «کلید وارد نشده» را برمی‌گرداند
+    }
   }
 
   // ---------------------------------------------------------------- وضعیت
@@ -473,21 +484,34 @@
 
   // ------------------------------------------------- ترجمه
 
+  /** پارامترهای موتور ترجمه که با هر پیام به background فرستاده می‌شوند. */
+  function engineParams() {
+    const s = state.settings;
+    return {
+      engine: s.engine,
+      libreUrl: s.libreUrl,
+      claudeModel: s.claudeModel,
+      geminiModel: s.geminiModel,
+      deepseekModel: s.deepseekModel,
+      openrouterModel: s.openrouterModel
+    };
+  }
+
+  const videoTitle = () => document.title.replace(/\s*-\s*YouTube\s*$/i, '').trim();
+
   /**
-   * ترجمه همه خط‌ها از طریق background.js — دسته‌دسته، با شروع از موقعیت فعلی
-   * پخش تا کاربر سریع‌تر زیرنویس محل تماشایش را ببیند.
-   */
-  /**
-   * ساخت واژه‌نامه و تشخیص موضوع ویدیو — با **یک** درخواست، پیش از شروع ترجمه.
+   * ساخت واژه‌نامه و تشخیص موضوع ویدیو — با **یک** درخواست.
+   *
+   * هم‌زمان با دستهٔ اولِ ترجمه اجرا می‌شود (نه پیش از آن) تا زیرنویس زودتر برسد؛
+   * دسته‌های بعدی از واژه‌نامه استفاده می‌کنند.
    *
    * نمونهٔ رونوشت به‌صورت یکنواخت از کل ویدیو برداشته می‌شود (نه فقط ابتدای آن)
    * تا مدل تصویر درستی از موضوع و اصطلاحاتِ سراسر ویدیو داشته باشد.
    *
    * اگر این مرحله به هر دلیلی شکست بخورد، ترجمه بدون واژه‌نامه ادامه می‌یابد؛
-   * یعنی هرگز مسیر اصلی را متوقف نمی‌کند.
+   * یعنی هرگز مسیر اصلی را متوقف نمی‌کند (هیچ‌وقت استثنا پرتاب نمی‌کند).
    */
   async function buildGlossary(gen) {
-    state.glossary = { topic: '', register: '', terms: [] };
     if (!LLM_ENGINES.includes(state.settings.engine)) return;
 
     // نمونه‌برداری یکنواخت از کل ویدیو تا سقف کاراکترِ تعیین‌شده
@@ -502,21 +526,12 @@
     }
     if (!sampled.length) return;
 
-    setStatus('translating', 'در حال تحلیل موضوع و ساخت واژه‌نامه…', 0);
     try {
       const res = await chrome.runtime.sendMessage({
         type: 'BUILD_GLOSSARY',
         sample: sampled.join('\n'),
-        videoTitle: document.title.replace(/\s*-\s*YouTube\s*$/i, '').trim(),
-        engine: state.settings.engine,
-        claudeApiKey: state.settings.claudeApiKey,
-        claudeModel: state.settings.claudeModel,
-        geminiApiKey: state.settings.geminiApiKey,
-        geminiModel: state.settings.geminiModel,
-        deepseekApiKey: state.settings.deepseekApiKey,
-        deepseekModel: state.settings.deepseekModel,
-        openrouterApiKey: state.settings.openrouterApiKey,
-        openrouterModel: state.settings.openrouterModel
+        videoTitle: videoTitle(),
+        ...engineParams()
       });
       if (gen !== state.generation) return;
       if (res && res.ok) {
@@ -531,77 +546,181 @@
     }
   }
 
-  /**
-   * چند خطِ پیش از این دسته، به‌عنوان زمینهٔ فقط-خواندنی. مرزِ بین دسته‌ها را
-   * هموار می‌کند تا ضمیر و ادامهٔ جمله در ابتدای هر دسته درست ترجمه شود.
-   */
-  function buildPrevContext(firstIdx) {
-    const from = Math.max(0, firstIdx - PREV_CONTEXT_LINES);
+  /** خط‌های «مبدأ → ترجمه» (یا فقط مبدأ، اگر هنوز ترجمه نشده) در بازهٔ [from, to). */
+  function contextLines(from, to) {
     const out = [];
-    for (let i = from; i < firstIdx; i++) {
+    for (let i = Math.max(0, from); i < Math.min(state.cues.length, to); i++) {
       const c = state.cues[i];
-      if (!c) continue;
       out.push(c.fa ? `${c.text}  →  ${c.fa}` : c.text);
     }
     return out.join('\n');
   }
 
-  async function translateCues(gen) {
-    const texts = state.cues.map((c) => c.text);
-    const video = getVideo();
-    const nowMs = video ? video.currentTime * 1000 : 0;
+  /**
+   * چند خطِ پیش از این دسته، به‌عنوان زمینهٔ فقط-خواندنی. مرزِ بین دسته‌ها را
+   * هموار می‌کند تا ضمیر و ادامهٔ جمله در ابتدای هر دسته درست ترجمه شود.
+   */
+  const buildPrevContext = (firstIdx) => contextLines(firstIdx - PREV_CONTEXT_LINES, firstIdx);
 
-    let startIdx = state.cues.findIndex((c) => c.end > nowMs);
+  /**
+   * چند خطِ پس از این دسته: زیرنویس خودکار جمله را وسط می‌شکند، پس خط آخرِ دسته
+   * بدون دیدنِ ادامهٔ جمله درست ترجمه نمی‌شود.
+   */
+  const buildNextContext = (lastIdx) => contextLines(lastIdx + 1, lastIdx + 1 + NEXT_CONTEXT_LINES);
+
+  /**
+   * برنامهٔ دسته‌ها: فقط خط‌های ترجمه‌نشده، با شروع از موقعیت فعلی پخش.
+   * هر دسته **پیوسته** است (خط‌های پشت‌سرهم)؛ پیش‌تر وقتی ترتیب از انتهای ویدیو
+   * به ابتدایش برمی‌گشت، یک دسته می‌توانست خط‌های آخر و اول ویدیو را با هم داشته
+   * باشد و زمینهٔ ترجمه بی‌معنا می‌شد.
+   */
+  function planBatches(nowMs) {
+    const cues = state.cues;
+    const pending = [];
+    for (let i = 0; i < cues.length; i++) if (!cues[i].fa) pending.push(i);
+    if (!pending.length) return [];
+
+    let startIdx = cues.findIndex((c) => c.end > nowMs);
     if (startIdx < 0) startIdx = 0;
-    const order = [];
-    for (let i = startIdx; i < texts.length; i++) order.push(i);
-    for (let i = 0; i < startIdx; i++) order.push(i);
+    const order = pending.filter((i) => i >= startIdx).concat(pending.filter((i) => i < startIdx));
 
-    const batchSize = LLM_ENGINES.includes(state.settings.engine) ? llmBatchSize() : BATCH_SIZE;
+    const isLLM = LLM_ENGINES.includes(state.settings.engine);
+    const size = isLLM ? llmBatchSize() : BATCH_SIZE;
+    const batches = [];
+    let cur = [];
+    for (const i of order) {
+      const limit = isLLM && batches.length === 0 ? FIRST_BATCH_SIZE : size;
+      if (cur.length && (i !== cur[cur.length - 1] + 1 || cur.length >= limit)) {
+        batches.push(cur);
+        cur = [];
+      }
+      cur.push(i);
+    }
+    if (cur.length) batches.push(cur);
+    return batches;
+  }
 
-    let done = 0;
-    for (let off = 0; off < order.length; off += batchSize) {
-      if (gen !== state.generation) return false;
-      const idxs = order.slice(off, off + batchSize);
+  /** [3,4,5,9,10] ← [[3,4,5],[9,10]] */
+  function contiguousRuns(idxs) {
+    const runs = [];
+    for (const i of idxs) {
+      const run = runs[runs.length - 1];
+      if (run && i === run[run.length - 1] + 1) run.push(i);
+      else runs.push([i]);
+    }
+    return runs;
+  }
 
-      const res = await chrome.runtime.sendMessage({
+  /** ترجمهٔ یک دسته؛ در صورت خطا استثنا (با پرچم fatal برای خطاهای قطعی). */
+  async function translateBatch(idxs, gen) {
+    let res;
+    try {
+      res = await chrome.runtime.sendMessage({
         type: 'TRANSLATE_BATCH',
-        texts: idxs.map((i) => texts[i]),
-        // زمینهٔ ویدیو: موضوع، لحن، واژه‌نامه و خط‌های پیشین
+        texts: idxs.map((i) => state.cues[i].text),
+        // زمینهٔ ویدیو: موضوع، لحن، واژه‌نامه و خط‌های پیش و پس
         topic: state.glossary.topic,
         register: state.glossary.register,
         glossary: state.glossary.terms,
         prevContext: buildPrevContext(idxs[0]),
+        nextContext: buildNextContext(idxs[idxs.length - 1]),
         sourceLang: (state.activeTrack && state.activeTrack.languageCode) || 'auto',
         sourceLangName: (state.activeTrack && state.activeTrack.name) || '',
-        videoTitle: document.title.replace(/\s*-\s*YouTube\s*$/i, '').trim(),
+        videoTitle: videoTitle(),
         targetLang: TARGET_LANG,
-        engine: state.settings.engine,
-        libreUrl: state.settings.libreUrl,
-        libreApiKey: state.settings.libreApiKey,
-        claudeApiKey: state.settings.claudeApiKey,
-        claudeModel: state.settings.claudeModel,
-        geminiApiKey: state.settings.geminiApiKey,
-        geminiModel: state.settings.geminiModel,
-        deepseekApiKey: state.settings.deepseekApiKey,
-        deepseekModel: state.settings.deepseekModel,
-        openrouterApiKey: state.settings.openrouterApiKey,
-        openrouterModel: state.settings.openrouterModel
+        ...engineParams()
       });
-
-      if (gen !== state.generation) return false;
-      if (!res || !res.ok) throw new Error((res && res.error) || 'خطای نامشخص در سرویس ترجمه');
-
-      res.translations.forEach((tr, k) => {
-        // فقط ترجمهٔ واقعی پذیرفته می‌شود؛ خطِ ترجمه‌نشده خالی می‌ماند و چیزی
-        // نمایش داده نمی‌شود (به‌جای آنکه متن انگلیسی روی صفحه بیاید)
-        if (typeof tr === 'string' && tr.trim()) state.cues[idxs[k]].fa = tr;
-      });
-      done += idxs.length;
-      const pct = Math.round((done / texts.length) * 100);
-      setStatus('translating', `در حال ترجمه… ${pct}٪`, done / texts.length);
+    } catch (e) {
+      // سرویس‌ورکر در دسترس نبود (مثلاً افزونه همین الان به‌روز شد)
+      throw new Error('ارتباط با سرویس ترجمهٔ افزونه برقرار نشد' + (e && e.message ? ' — ' + e.message : ''));
     }
-    return true;
+    if (gen !== state.generation) return;
+    if (!res || !res.ok) {
+      const err = new Error((res && res.error) || 'خطای نامشخص در سرویس ترجمه');
+      err.fatal = !!(res && res.fatal);
+      throw err;
+    }
+    res.translations.forEach((tr, k) => {
+      // فقط ترجمهٔ واقعی پذیرفته می‌شود؛ خطِ ترجمه‌نشده خالی می‌ماند و چیزی
+      // نمایش داده نمی‌شود (به‌جای آنکه متن انگلیسی روی صفحه بیاید)
+      if (typeof tr === 'string' && tr.trim()) state.cues[idxs[k]].fa = tr;
+    });
+  }
+
+  /**
+   * ترجمهٔ همهٔ خط‌های ترجمه‌نشده — دسته‌دسته، با شروع از موقعیت فعلی پخش.
+   *
+   * - دستهٔ اول کوچک است و هم‌زمان با ساخت واژه‌نامه فرستاده می‌شود.
+   * - شکستِ یک دسته کل کار را متوقف نمی‌کند: بقیه ادامه می‌یابند و دسته‌های
+   *   شکست‌خورده در پایان یک‌بار دیگر امتحان می‌شوند.
+   * - پس از هر دستهٔ موفق، پیشرفت در کش ذخیره می‌شود تا با ناوبری یا خطا از دست نرود.
+   *
+   * خروجی: { translated, total, lastError } یا null اگر اجرا باطل شد.
+   */
+  async function translateCues(gen, videoId, trackId) {
+    const total = state.cues.length;
+    const video = getVideo();
+    const batches = planBatches(video ? video.currentTime * 1000 : 0);
+    const countDone = () => state.cues.reduce((n, c) => n + (c.fa ? 1 : 0), 0);
+    const report = () => {
+      const d = countDone();
+      setStatus('translating', `در حال ترجمه… ${Math.round((d / total) * 100)}٪`, d / total);
+    };
+
+    let lastError = null;
+    let consecutiveFailures = 0;
+    const attempt = async (batch) => {
+      try {
+        await translateBatch(batch, gen);
+        consecutiveFailures = 0;
+        return true;
+      } catch (e) {
+        if (e && e.fatal) throw e; // کلید نامعتبر و مانند آن: ادامه بی‌فایده است
+        lastError = e;
+        consecutiveFailures++;
+        return false;
+      }
+    };
+    const afterSuccess = () => {
+      report();
+      saveCachedTranslations(videoId, trackId, state.cues.map((c) => c.fa || null));
+    };
+
+    // واژه‌نامه هم‌زمان با دستهٔ اول؛ دسته‌های بعدی منتظرش می‌مانند
+    const glossaryPromise = batches.length ? buildGlossary(gen) : Promise.resolve();
+
+    const failed = [];
+    for (let b = 0; b < batches.length; b++) {
+      if (gen !== state.generation) return null;
+      const ok = await attempt(batches[b]);
+      if (b === 0) await glossaryPromise;
+      if (gen !== state.generation) return null;
+      if (ok) {
+        afterSuccess();
+        // دسته رسید ولی چند خطش هنوز ترجمه ندارد (مثلاً نیمی از دسته شکست خورد):
+        // همان خط‌ها، به‌صورت تکه‌های پیوسته، در دور دوم دوباره فرستاده می‌شوند
+        failed.push(...contiguousRuns(batches[b].filter((i) => !state.cues[i].fa)));
+      } else {
+        failed.push(batches[b]);
+      }
+      if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+        failed.push(...batches.slice(b + 1));
+        break;
+      }
+    }
+    await glossaryPromise;
+
+    // یک فرصت دیگر برای دسته‌های شکست‌خورده (معمولاً محدودیت نرخ گذرا بوده)
+    if (failed.length && consecutiveFailures < MAX_CONSECUTIVE_FAILURES) {
+      await sleep(FAILED_RETRY_DELAY_MS);
+      for (const batch of failed) {
+        if (gen !== state.generation) return null;
+        if (await attempt(batch)) afterSuccess();
+        if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) break;
+      }
+    }
+    if (gen !== state.generation) return null;
+    return { translated: countDone(), total, lastError };
   }
 
   // ------------------------------------------------- کش ترجمه در storage.local
@@ -620,28 +739,42 @@
   const cacheKey = (videoId, trackId) =>
     `pfsCache:${videoId}:${trackId}:${TARGET_LANG}:${engineTag()}`;
 
+  /**
+   * خروجی: { fa, complete } یا null. کش ممکن است ناقص باشد (ترجمهٔ نیمه‌کاره)؛
+   * در آن صورت فقط خط‌های باقی‌مانده ترجمه می‌شوند.
+   */
   async function loadCachedTranslations(videoId, trackId, expectedCount) {
     try {
       const key = cacheKey(videoId, trackId);
       const obj = await chrome.storage.local.get(key);
       const entry = obj[key];
-      if (entry && Array.isArray(entry.fa) && entry.fa.length === expectedCount) return entry.fa;
+      if (entry && Array.isArray(entry.fa) && entry.fa.length === expectedCount) {
+        const complete = entry.fa.every((x) => typeof x === 'string' && x);
+        return { fa: entry.fa, complete };
+      }
     } catch { /* کش اختیاری است؛ خطا مسیر اصلی را متوقف نکند */ }
     return null;
   }
 
-  async function saveCachedTranslations(videoId, trackId, faList) {
-    try {
-      const key = cacheKey(videoId, trackId);
-      await chrome.storage.local.set({ [key]: { t: Date.now(), fa: faList } });
+  // نوشتن‌ها پشت‌سرهم انجام می‌شوند تا ذخیره‌های پیاپیِ هر دسته روی فهرست کش هم‌پوشانی نکنند
+  let cacheWriteChain = Promise.resolve();
 
-      const stored = await chrome.storage.local.get(CACHE_INDEX_KEY);
-      const index = Array.isArray(stored[CACHE_INDEX_KEY]) ? stored[CACHE_INDEX_KEY] : [];
-      const newIndex = [key, ...index.filter((k) => k !== key)];
-      const evicted = newIndex.slice(CACHE_MAX_VIDEOS);
-      await chrome.storage.local.set({ [CACHE_INDEX_KEY]: newIndex.slice(0, CACHE_MAX_VIDEOS) });
-      if (evicted.length) await chrome.storage.local.remove(evicted);
-    } catch { /* کش اختیاری است */ }
+  function saveCachedTranslations(videoId, trackId, faList) {
+    const key = cacheKey(videoId, trackId);
+    cacheWriteChain = cacheWriteChain.then(async () => {
+      try {
+        await chrome.storage.local.set({ [key]: { t: Date.now(), fa: faList } });
+
+        const stored = await chrome.storage.local.get(CACHE_INDEX_KEY);
+        const index = Array.isArray(stored[CACHE_INDEX_KEY]) ? stored[CACHE_INDEX_KEY] : [];
+        if (index[0] === key) return; // از قبل جلوی صف است
+        const newIndex = [key, ...index.filter((k) => k !== key)];
+        const evicted = newIndex.slice(CACHE_MAX_VIDEOS);
+        await chrome.storage.local.set({ [CACHE_INDEX_KEY]: newIndex.slice(0, CACHE_MAX_VIDEOS) });
+        if (evicted.length) await chrome.storage.local.remove(evicted);
+      } catch { /* کش اختیاری است */ }
+    });
+    return cacheWriteChain;
   }
 
   // ------------------------------------------------- نمایش (overlay + toast)
@@ -712,8 +845,22 @@
         hi = mid - 1;
       }
     }
-    if (ans >= 0 && tMs < cues[ans].end) return ans;
+    if (ans >= 0 && tMs < displayEnd(ans)) return ans;
     return -1;
+  }
+
+  /**
+   * زیرنویس تا کی روی صفحه بماند؟ دست‌کم تا پایانِ خودش؛ و اگر برای خواندنِ ترجمه
+   * (با سرعت حدود ۱۵ نویسه در ثانیه) کوتاه است، در سکوتِ پیش از خط بعدی بیشتر
+   * می‌ماند — ولی هرگز روی خط بعدی نمی‌افتد و زمانِ شروعش را جابه‌جا نمی‌کند.
+   */
+  function displayEnd(idx) {
+    const cue = state.cues[idx];
+    const wanted = cue.start + PfsText.minDisplayMs(cue.fa || cue.text);
+    if (wanted <= cue.end) return cue.end;
+    const next = state.cues[idx + 1];
+    const limit = next ? next.start - LINGER_GAP_MS : Infinity;
+    return Math.max(cue.end, Math.min(wanted, limit));
   }
 
   function clearRender() {
@@ -746,18 +893,24 @@
   }
 
   /**
-   * تک‌خطی‌سازی: اگر عرضِ جملهٔ رندرشده از عرضِ در دسترس (تقریباً کل عرض تصویر)
-   * بیشتر باشد، اندازهٔ فونت را متناسب کم می‌کند تا در همان یک خط جا شود — تا کفِ
+   * حداکثر دو خط: متن با text-wrap: balance (CSS) در دو خطِ هم‌اندازه شکسته می‌شود.
+   * اگر حتی در دو خط جا نشود، اندازهٔ فونت قدم‌به‌قدم کم می‌شود تا کفِ
    * MIN_SUBTITLE_FONT. برای خطی که جا می‌شود کاری نمی‌کند، پس فونتِ اسلایدر و
    * حالت تمام‌صفحه دست‌نخورده می‌مانند.
    */
-  function fitOneLine(overlay, textEl) {
-    const avail = overlay.clientWidth * 0.98; // حاشیهٔ امنِ کوچک تا به لبه نچسبد
-    const w = textEl.scrollWidth;
-    if (avail > 0 && w > avail) {
-      const cur = parseFloat(getComputedStyle(textEl).fontSize) || state.settings.fontSize;
-      const fit = Math.max(MIN_SUBTITLE_FONT, Math.floor((cur * avail) / w));
-      textEl.style.fontSize = fit + 'px';
+  function countLines(textEl) {
+    const cs = getComputedStyle(textEl);
+    const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+    const contentH = textEl.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+    return lineH > 0 ? Math.round(contentH / lineH) : 1;
+  }
+
+  function fitTwoLines(textEl) {
+    let size = parseFloat(getComputedStyle(textEl).fontSize) || state.settings.fontSize;
+    for (let guard = 0; guard < 20 && size > MIN_SUBTITLE_FONT; guard++) {
+      if (countLines(textEl) <= MAX_SUBTITLE_LINES) return;
+      size = Math.max(MIN_SUBTITLE_FONT, size - 1);
+      textEl.style.fontSize = size + 'px';
     }
   }
 
@@ -785,20 +938,26 @@
       // بازچینش/پرشی ایجاد نمی‌کند.
       textEl.textContent = '';
       textEl.style.fontSize = ''; // بازگشت به اندازهٔ پایه (CSS: font slider + تمام‌صفحه)
-      for (const w of words) {
+      /*
+       * کلمه‌ها span درون‌خطیِ معمولی‌اند و فاصله‌ها گرهٔ متنیِ واقعی. این مهم است:
+       * پیش‌تر هر کلمه یک آیتمِ flex بود و الگوریتم دوجهتیِ مرورگر بین آیتم‌ها اجرا
+       * نمی‌شد، پس عبارتِ لاتینِ چندکلمه‌ای («Visual Studio Code») و اعداد برعکس
+       * چیده می‌شدند. حالا کل خط یک پاراگرافِ RTL است و ترتیبِ دیداری درست می‌ماند.
+       */
+      words.forEach((w, i) => {
+        if (i) textEl.appendChild(document.createTextNode(' '));
         const span = document.createElement('span');
         span.className = 'pfs-word';
         span.textContent = w;
         textEl.appendChild(span);
-      }
+      });
       rendered = { idx, fa: cue.fa, count: -1 };
       overlay.classList.add('pfs-visible');
       // یک بار بازچینش اجباری تا مرورگر حالتِ opacity=0 را ثبت کند و سپس
       // تغییرِ کلاس، محوشدگیِ نرم را مطمئناً اجرا کند (نه پرشِ آنی).
       void textEl.offsetHeight;
-      // تک‌خطی: اگر جمله از عرضِ در دسترس بلندتر است، فونت را همین‌جا (پیش از
-      // نقاشی) کوچک کن تا کل جمله در یک خط جا شود؛ نه شکستن، نه بیرون‌زدن.
-      fitOneLine(overlay, textEl);
+      // حداکثر دو خطِ متوازن؛ اگر بیشتر شد، فونت را همین‌جا (پیش از نقاشی) کوچک کن
+      fitTwoLines(textEl);
     }
 
     if (count !== rendered.count) {
@@ -846,6 +1005,8 @@
     state.tracks = [];
     state.activeTrack = null;
     state.progress = 0;
+    // واژه‌نامهٔ ویدیوی قبلی نباید به ترجمهٔ این ویدیو نشت کند
+    state.glossary = { topic: '', register: '', terms: [] };
     clearRender();
 
     const videoId = new URLSearchParams(location.search).get('v');
@@ -898,23 +1059,30 @@
 
       // متن از قبل فارسی است (ترک فارسی یا ترجمه داخلی یوتیوب) — ترجمه لازم نیست
       if (result.persian) {
-        result.cues.forEach((c) => (c.fa = c.text));
+        // ترک فارسیِ یوتیوب هم همان یکدست‌سازیِ نگارش را می‌گیرد
+        result.cues.forEach((c) => (c.fa = PfsText.normalizePersian(c.text)));
         setStatus('ready', `آماده — ${result.cues.length} خط`, 1);
         showToast('زیرنویس فارسی آماده شد ✓', 2500);
         return;
       }
 
-      // کش ترجمه‌های قبلی همین ویدیو
+      // کش ترجمه‌های قبلی همین ویدیو (ممکن است نیمه‌کاره باشد؛ آن‌وقت فقط بقیه ترجمه می‌شود)
       const cached = await loadCachedTranslations(videoId, track.id, result.cues.length);
       if (gen !== state.generation) return;
       if (cached) {
-        result.cues.forEach((c, i) => (c.fa = cached[i]));
-        setStatus('ready', `آماده — ${result.cues.length} خط (از کش)`, 1);
-        return;
+        result.cues.forEach((c, i) => {
+          const fa = cached.fa[i];
+          c.fa = typeof fa === 'string' && fa ? fa : null;
+        });
+        if (cached.complete) {
+          setStatus('ready', `آماده — ${result.cues.length} خط (از کش)`, 1);
+          return;
+        }
       }
 
       // موتورهای مدل‌زبانی نیاز به کلید API دارند
-      if (missingApiKey()) {
+      if (await missingApiKey()) {
+        if (gen !== state.generation) return;
         const where =
           state.settings.engine === 'gemini' ? 'Gemini (رایگان)'
             : state.settings.engine === 'deepseek' ? 'DeepSeek'
@@ -928,20 +1096,26 @@
         return;
       }
 
-      // گام دقت: تحلیل موضوع و ساخت واژه‌نامه (یک درخواست، پیش از ترجمه)
-      await buildGlossary(gen);
-      if (gen !== state.generation) return;
-
-      // ترجمه با سرویس خارجی
+      // ترجمه با سرویس خارجی (واژه‌نامه هم‌زمان با دستهٔ اول ساخته می‌شود)
       setStatus('translating', 'در حال ترجمه…', 0);
-      const finished = await translateCues(gen);
-      if (!finished || gen !== state.generation) return;
+      const outcome = await translateCues(gen, videoId, track.id);
+      if (!outcome || gen !== state.generation) return;
 
-      setStatus('ready', `آماده — ${result.cues.length} خط`, 1);
-      showToast('زیرنویس فارسی آماده شد ✓', 2500);
-      // فقط اجرای کامل کش می‌شود؛ اجرای ناقص کش نشود تا دفعهٔ بعد کامل ترجمه گردد
-      if (result.cues.every((c) => c.fa)) {
-        saveCachedTranslations(videoId, track.id, result.cues.map((c) => c.fa));
+      const { translated, total, lastError } = outcome;
+      if (translated === total) {
+        setStatus('ready', `آماده — ${total} خط`, 1);
+        showToast('زیرنویس فارسی آماده شد ✓', 2500);
+      } else if (translated === 0) {
+        throw lastError || new Error('ترجمه انجام نشد');
+      } else {
+        // ترجمهٔ ناقص قابل استفاده است و در کش مانده؛ «تلاش دوباره» فقط بقیه را ترجمه می‌کند
+        const why = lastError && lastError.message ? ` (${lastError.message})` : '';
+        setStatus(
+          'ready',
+          `${translated} از ${total} خط ترجمه شد${why}. «تلاش دوباره» فقط خط‌های باقی‌مانده را ترجمه می‌کند.`,
+          translated / total
+        );
+        showToast('بخشی از زیرنویس ترجمه نشد — «تلاش دوباره» را بزنید', 4000);
       }
     } catch (e) {
       if (gen !== state.generation) return;
@@ -959,17 +1133,20 @@
     } catch { /* با پیش‌فرض‌ها ادامه بده */ }
   }
 
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'sync') return;
+  /*
+   * فقط به تغییرات storage.sync گوش می‌دهیم (نه chrome.storage.onChanged کلی):
+   * رویدادِ کلی تغییرات storage.local — از جمله مقدارِ کلیدهای API — را هم به این
+   * اسکریپت تحویل می‌داد. تغییر کلید را پاپ‌آپ با پیام KEYS_CHANGED خبر می‌دهد.
+   */
+  chrome.storage.sync.onChanged.addListener((changes) => {
     let needRerun = false;
     for (const [key, change] of Object.entries(changes)) {
       if (!(key in state.settings)) continue;
       const old = state.settings[key];
       state.settings[key] = change.newValue;
       if (
-        ['enabled', 'engine', 'libreUrl', 'libreApiKey', 'claudeApiKey', 'claudeModel',
-          'geminiApiKey', 'geminiModel', 'deepseekApiKey', 'deepseekModel',
-          'openrouterApiKey', 'openrouterModel'].includes(key) &&
+        ['enabled', 'engine', 'libreUrl', 'claudeModel', 'geminiModel', 'deepseekModel',
+          'openrouterModel'].includes(key) &&
         old !== change.newValue
       ) {
         needRerun = true;
@@ -1005,6 +1182,12 @@
     } else if (msg.type === 'SET_TRACK') {
       state.selectedTrackId = msg.trackId || 'auto';
       run('track-changed');
+      sendResponse({ ok: true });
+    } else if (msg.type === 'KEYS_CHANGED') {
+      // کلید تازه وارد شد: اگر ترجمه به‌خاطر نبودِ کلید یا خطا متوقف مانده، از نو شروع کن
+      if (state.status === 'error' || (state.status === 'ready' && state.cues.some((c) => !c.fa))) {
+        run('keys-changed');
+      }
       sendResponse({ ok: true });
     } else if (msg.type === 'RETRY') {
       run('retry');

@@ -11,8 +11,72 @@
  *
  * کش: نگاشت LRU در حافظه بر اساس (موتور + زبان مبدأ + زبان مقصد + متن)
  * تا خط‌های تکراری دوباره ترجمه نشوند.
+ *
+ * کلیدهای API: فقط در chrome.storage.local و فقط همین سرویس‌ورکر آن‌ها را می‌خواند؛
+ * content script (که روی صفحهٔ یوتیوب اجرا می‌شود) هیچ‌وقت کلید را نمی‌بیند.
  */
 'use strict';
+
+importScripts('lib/text-utils.js'); // PfsText.normalizePersian
+
+// ---- کلیدهای API ----
+const API_KEY_NAMES = ['libreApiKey', 'claudeApiKey', 'geminiApiKey', 'deepseekApiKey', 'openrouterApiKey'];
+const ENGINE_KEY = {
+  claude: 'claudeApiKey', gemini: 'geminiApiKey', deepseek: 'deepseekApiKey', openrouter: 'openrouterApiKey'
+};
+
+/**
+ * انتقال یک‌بارهٔ کلیدها از storage.sync (نسخه‌های قبلی) به storage.local.
+ * sync با حساب گوگل همگام می‌شود و به content script هم داده می‌شد؛ local نه همگام
+ * می‌شود و نه content script آن را برای کلید می‌خواند.
+ */
+let migration = null;
+function migrateKeysFromSync() {
+  if (!migration) {
+    migration = (async () => {
+      try {
+        const old = await chrome.storage.sync.get(API_KEY_NAMES);
+        const present = Object.keys(old).filter((k) => typeof old[k] === 'string');
+        if (!present.length) return;
+        const local = await chrome.storage.local.get(present);
+        const toMove = {};
+        for (const k of present) {
+          if (old[k] && !local[k]) toMove[k] = old[k];
+        }
+        if (Object.keys(toMove).length) await chrome.storage.local.set(toMove);
+        await chrome.storage.sync.remove(present);
+      } catch { /* انتقال در اجرای بعدی دوباره امتحان می‌شود */
+        migration = null;
+      }
+    })();
+  }
+  return migration;
+}
+
+chrome.runtime.onInstalled.addListener(() => { migrateKeysFromSync(); });
+chrome.runtime.onStartup.addListener(() => { migrateKeysFromSync(); });
+
+/** کلیدها را از storage.local می‌خواند (هر بار، تا تغییرِ تازهٔ پاپ‌آپ فوراً اعمال شود). */
+async function getApiKeys() {
+  await migrateKeysFromSync();
+  const stored = await chrome.storage.local.get(API_KEY_NAMES);
+  const keys = {};
+  for (const k of API_KEY_NAMES) keys[k] = typeof stored[k] === 'string' ? stored[k] : '';
+  return keys;
+}
+
+/** پیام content script همیشه بی‌کلید است؛ کلیدها این‌جا از storage افزوده می‌شوند. */
+async function withApiKeys(msg) {
+  const clean = { ...msg };
+  for (const k of API_KEY_NAMES) delete clean[k];
+  return { ...clean, ...(await getApiKeys()) };
+}
+
+/** یکدست‌سازی نگارش فارسیِ خروجی هر موتور (فقط وقتی مقصد فارسی است). */
+function normalizeOutput(text, targetLang) {
+  if (typeof text !== 'string' || (targetLang && targetLang !== 'fa')) return text;
+  return PfsText.normalizePersian(text);
+}
 
 const GOOGLE_BATCH_URL = 'https://translate.googleapis.com/translate_a/t?client=dict-chrome-ex';
 const GOOGLE_SINGLE_URL = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t';
@@ -28,6 +92,40 @@ const LLM_MAX_LINES = 40; // حداکثر خط در هر درخواست به م�
 const LLM_MAX_CHARS = 12000; // سقف کاراکتر ورودی هر درخواست مدل زبانی
 const REQUEST_GAP_MS = 150; // فاصله بین درخواست‌ها برای فشار نیاوردن به سرویس
 const MEM_CACHE_MAX = 6000; // حداکثر تعداد خط کش‌شده در حافظه
+
+// ---- تلاش دوباره برای خطاهای گذرا (۴۲۹، ۵xx، قطعی شبکه) ----
+const RETRY_STATUSES = new Set([408, 429, 500, 502, 503, 504, 529]);
+const RETRY_MAX_ATTEMPTS = 4; // یک تلاش اصلی + سه تلاش دوباره
+const RETRY_BASE_MS = 1000; // ۱، ۲، ۴ ثانیه (+ کمی تصادفی)
+/*
+ * سقف یک انتظار: محدودیتِ «در دقیقه»ی لایهٔ رایگان Gemini معمولاً تا ۶۰ ثانیه
+ * انتظار می‌خواهد؛ صبرکردن ارزان‌تر از شکست‌خوردن و بازترجمهٔ کل دسته است.
+ * انتظارِ طولانی‌تر (مثلاً سهمیهٔ روزانه) یعنی تلاش دوباره بی‌فایده است.
+ */
+const RETRY_MAX_WAIT_MS = 65000;
+const RETRY_TOTAL_WAIT_MS = 130000; // سقف مجموع انتظارِ یک درخواست، با همهٔ تلاش‌ها
+// بیشترین عمق نصف‌کردنِ یک دسته وقتی پاسخ مدل ناقص یا نامعتبر است
+const LLM_MAX_SPLIT_DEPTH = 2;
+
+/**
+ * خطای «قطعی»: تلاش دوباره یا رفتن سراغ دستهٔ بعدی بی‌فایده است (کلید نامعتبر،
+ * اعتبار تمام‌شده، کلید واردنشده). content.js با دیدن این پرچم کل ترجمه را متوقف می‌کند.
+ */
+function fatalError(message) {
+  const e = new Error(message);
+  e.fatal = true;
+  return e;
+}
+
+/**
+ * خطای «قابل جبران» در پاسخ مدل (JSON خراب، پاسخ خالی، بریده‌شدن در سقف توکن):
+ * با نصف‌کردنِ دسته و ارسال دوباره معمولاً درست می‌شود.
+ */
+function recoverableError(message) {
+  const e = new Error(message);
+  e.recoverable = true;
+  return e;
+}
 
 const memCache = new Map();
 
@@ -49,11 +147,86 @@ function cacheSet(key, value) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function backoffMs(attempt) {
+  return RETRY_BASE_MS * 2 ** attempt + Math.floor(Math.random() * 400);
+}
+
+/**
+ * چند میلی‌ثانیه تا تلاش بعدی صبر کنیم؟ اول هدر Retry-After، بعد retryDelay در
+ * بدنهٔ خطای Gemini (مثلاً "37s")، وگرنه عقب‌نشینی نمایی. اگر انتظارِ خواسته‌شده
+ * از RETRY_MAX_WAIT_MS بیشتر باشد null برمی‌گردد (یعنی تلاش دوباره نکن).
+ */
+async function retryDelayMs(res, attempt) {
+  let wanted = 0;
+  const header = res.headers.get('retry-after');
+  if (header) {
+    const secs = Number(header);
+    if (Number.isFinite(secs)) wanted = secs * 1000;
+    else {
+      const at = Date.parse(header);
+      if (Number.isFinite(at)) wanted = at - Date.now();
+    }
+  }
+  try {
+    const body = await res.clone().json();
+    // سهمیهٔ روزانه تا فردا پر است؛ هیچ مقدار صبری کمک نمی‌کند
+    if (isDailyQuotaError(body)) return null;
+    if (!wanted) {
+      const details = (body && body.error && Array.isArray(body.error.details)) ? body.error.details : [];
+      for (const d of details) {
+        const m = d && typeof d.retryDelay === 'string' && /^([\d.]+)s$/.exec(d.retryDelay);
+        if (m) wanted = parseFloat(m[1]) * 1000;
+      }
+    }
+  } catch { /* بدنه JSON نبود */ }
+  if (wanted > RETRY_MAX_WAIT_MS) return null;
+  return Math.max(wanted, backoffMs(attempt));
+}
+
+/**
+ * fetch با تلاش دوباره برای خطاهای گذرا. پاسخِ غیرگذرا (یا آخرین پاسخ) را
+ * دست‌نخورده برمی‌گرداند تا تابعِ صدازننده پیام خطای مخصوص خودش را بسازد.
+ * خطای شبکه پس از آخرین تلاش پرتاب می‌شود.
+ */
+/**
+ * آیا خطای ۴۲۹ از نوع «سهمیهٔ روزانه» است؟ (Gemini جزئیات را در QuotaFailure با
+ * quotaId مانند GenerateRequestsPerDayPerProjectPerModel-FreeTier می‌فرستد.)
+ */
+function isDailyQuotaError(body) {
+  const details = body && body.error && Array.isArray(body.error.details) ? body.error.details : [];
+  return details.some((d) => d && Array.isArray(d.violations) &&
+    d.violations.some((v) => v && /PerDay/i.test(String(v.quotaId || ''))));
+}
+
+async function fetchWithRetry(url, options) {
+  let waited = 0;
+  for (let attempt = 0; ; attempt++) {
+    const last = attempt >= RETRY_MAX_ATTEMPTS - 1;
+    let res;
+    try {
+      res = await fetch(url, options);
+    } catch (e) {
+      if (last) throw e;
+      await sleep(backoffMs(attempt));
+      continue;
+    }
+    if (last || !RETRY_STATUSES.has(res.status)) return res;
+    const wait = await retryDelayMs(res, attempt);
+    if (wait === null || waited + wait > RETRY_TOTAL_WAIT_MS) return res;
+    waited += wait;
+    await sleep(wait);
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === 'TRANSLATE_BATCH') {
     handleTranslateBatch(msg)
       .then((translations) => sendResponse({ ok: true, translations }))
-      .catch((err) => sendResponse({ ok: false, error: (err && err.message) || String(err) }));
+      .catch((err) => sendResponse({
+        ok: false,
+        error: (err && err.message) || String(err),
+        fatal: !!(err && err.fatal)
+      }));
     return true; // پاسخ ناهمگام
   }
   if (msg && msg.type === 'BUILD_GLOSSARY') {
@@ -62,10 +235,26 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch((err) => sendResponse({ ok: false, error: (err && err.message) || String(err) }));
     return true; // پاسخ ناهمگام
   }
+  // content script فقط می‌پرسد «کلید هست یا نه» — خودِ کلید را هرگز نمی‌گیرد
+  if (msg && msg.type === 'KEY_STATUS') {
+    getApiKeys()
+      .then((keys) => {
+        const name = ENGINE_KEY[msg.engine];
+        sendResponse({ ok: true, hasKey: !name || !!keys[name].trim() });
+      })
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+  // پاپ‌آپ پیش از نمایش کلیدها انتقال از sync را تضمین می‌کند
+  if (msg && msg.type === 'MIGRATE_KEYS') {
+    migrateKeysFromSync().then(() => sendResponse({ ok: true }));
+    return true;
+  }
   return false;
 });
 
 async function handleTranslateBatch(msg) {
+  msg = await withApiKeys(msg);
   const texts = Array.isArray(msg.texts) ? msg.texts : [];
   const targetLang = msg.targetLang || 'fa';
   const sourceLang = normalizeLang(msg.sourceLang);
@@ -117,6 +306,7 @@ async function handleTranslateBatch(msg) {
     }
 
     translated.forEach((tr, k) => {
+      tr = normalizeOutput(tr, targetLang);
       out[chunk[k]] = tr;
       // خط ترجمه‌نشده (null) کش نمی‌شود، وگرنه دفعهٔ بعد هم ترجمه نمی‌شود
       if (typeof tr === 'string' && tr) cacheSet(keyOf(chunkTexts[k]), tr);
@@ -139,10 +329,23 @@ function normalizeLang(code) {
 async function translateGoogle(texts, sl, tl) {
   try {
     return await googleBatch(texts, sl, tl);
-  } catch {
+  } catch (e) {
+    /*
+     * محدودیت نرخ (۴۲۹): رفتن سراغ endpoint تکی یعنی ده‌ها درخواستِ دیگر به سرویسی
+     * که همین الان گفته «آهسته‌تر» — فقط محدودیت را بدتر می‌کند. پس همین‌جا متوقف شو.
+     */
+    if (e && e.status === 429) {
+      throw new Error('محدودیت نرخ سرویس ترجمه گوگل (۴۲۹) — کمی بعد دوباره امتحان کنید');
+    }
     // مسیر جایگزین: endpoint تکی (کندتر ولی پایدارتر)
     return await googleSingleAll(texts, sl, tl);
   }
+}
+
+function googleHttpError(status) {
+  const e = new Error('سرویس ترجمه گوگل: HTTP ' + status);
+  e.status = status;
+  return e;
 }
 
 /**
@@ -156,12 +359,12 @@ async function googleBatch(texts, sl, tl) {
   const url = `${GOOGLE_BATCH_URL}&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}`;
   const body = texts.map((t) => 'q=' + encodeURIComponent(t)).join('&');
 
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
     body
   });
-  if (!res.ok) throw new Error('سرویس ترجمه گوگل: HTTP ' + res.status);
+  if (!res.ok) throw googleHttpError(res.status);
   const data = await res.json();
 
   if (texts.length === 1) {
@@ -185,11 +388,18 @@ async function googleSingleAll(texts, sl, tl) {
   const out = new Array(texts.length);
   const CONCURRENCY = 4;
   let next = 0;
+  let failed = false;
 
+  // با اولین خطا همهٔ کارگرها دست می‌کشند تا سیلِ درخواست به سرویسِ خراب نرود
   async function worker() {
-    while (next < texts.length) {
+    while (!failed && next < texts.length) {
       const i = next++;
-      out[i] = await googleSingle(texts[i], sl, tl);
+      try {
+        out[i] = await googleSingle(texts[i], sl, tl);
+      } catch (e) {
+        failed = true;
+        throw e;
+      }
     }
   }
 
@@ -203,8 +413,9 @@ async function googleSingle(text, sl, tl) {
   const url =
     `${GOOGLE_SINGLE_URL}&sl=${encodeURIComponent(sl)}` +
     `&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(text)}`;
+  // بدون تلاش دوباره: این مسیر خودش جایگزینِ درخواستِ دسته‌ایِ شکست‌خورده است
   const res = await fetch(url);
-  if (!res.ok) throw new Error('سرویس ترجمه گوگل: HTTP ' + res.status);
+  if (!res.ok) throw googleHttpError(res.status);
   const data = await res.json();
   if (!Array.isArray(data) || !Array.isArray(data[0])) {
     throw new Error('پاسخ نامعتبر از سرویس ترجمه');
@@ -248,8 +459,11 @@ function buildSubtitlePrompt(texts, sl, msg) {
     '- Use the surrounding lines as context so the dialogue flows coherently across lines.\n' +
     '- Keep proper nouns, brand names, and well-known technical terms sensible in Persian ' +
     '(transliterate names when that reads naturally).\n' +
-    '- Do NOT add notes, explanations, quotes, or numbering. Do NOT merge or split lines.\n' +
-    '- Return exactly one Persian translation per input line, in the same order.\n\n' +
+    '- Do NOT add notes, explanations, or quotes. Do NOT merge or split lines.\n' +
+    '- Lines are often fragments of a longer sentence (auto-captions break mid-sentence). ' +
+    'Read the preceding and following context, understand the whole sentence, then give ' +
+    'each line the Persian words that belong to ITS part of the sentence.\n' +
+    '- Return exactly one Persian translation per input line, tagged with that line\'s id.\n\n' +
     /*
      * قواعد رسمی دستور خط فارسی (فرهنگستان). این بخش تضمین می‌کند خروجی
      * «فارسیِ درست‌نویس» باشد نه فارسیِ شکسته با حروف عربی و بدون نیم‌فاصله.
@@ -275,7 +489,9 @@ function buildSubtitlePrompt(texts, sl, msg) {
     '- Avoid unnecessary Arabic plurals when a Persian plural is natural ' +
     '(prefer "پیشنهادها" over "پیشنهادات").';
 
-  const numbered = texts.map((t, i) => `${i + 1}. ${t}`).join('\n');
+  // هر خط شناسهٔ صریح دارد و پاسخ هم با همان شناسه برمی‌گردد؛ هم‌ترازی دیگر به
+  // جایگاه در آرایه وابسته نیست و ادغام/حذف یک خط، خط‌های بعدی را جابه‌جا نمی‌کند.
+  const numbered = texts.map((t, i) => `[${i + 1}] ${t}`).join('\n');
 
   /*
    * زمینهٔ ویدیو + واژه‌نامه (اگر ساخته شده باشد): مهم‌ترین عاملِ دقت.
@@ -307,6 +523,15 @@ function buildSubtitlePrompt(texts, sl, msg) {
       '\nPreceding lines (already translated — for continuity only, do NOT translate ' +
       `or include them in your output):\n${msg.prevContext}\n`;
   }
+  /*
+   * چند خطِ بعدی هم فقط برای فهمِ زمینه: وقتی دسته وسط یک جمله تمام می‌شود، مدل
+   * بدون دیدنِ ادامهٔ جمله، خط آخر را ناقص یا اشتباه ترجمه می‌کرد.
+   */
+  if (msg && msg.nextContext) {
+    context +=
+      '\nFollowing lines (context only — do NOT translate or include them in your output):\n' +
+      `${msg.nextContext}\n`;
+  }
 
   /*
    * نمونهٔ عینیِ خروجی عمداً آورده می‌شود: هم دقت هم‌ترازی را بالا می‌برد و هم
@@ -318,9 +543,9 @@ function buildSubtitlePrompt(texts, sl, msg) {
     context +
     `\nTranslate these ${texts.length} subtitle lines into natural Persian.\n` +
     `Respond with a single json object in exactly this shape — no markdown, no code fences:\n` +
-    `{"translations": ["ترجمهٔ خط ۱", "ترجمهٔ خط ۲"]}\n` +
-    `The "translations" array must contain exactly ${texts.length} strings, ` +
-    `one per input line, in the same order.\n\n` +
+    `{"translations": [{"id": 1, "fa": "ترجمهٔ خط ۱"}, {"id": 2, "fa": "ترجمهٔ خط ۲"}]}\n` +
+    `Include exactly one item for every id from 1 to ${texts.length}; "id" is the number ` +
+    `in brackets before the line.\n\n` +
     `Lines:\n${numbered}`;
 
   return { system, user };
@@ -336,19 +561,54 @@ function stripCodeFence(text) {
 }
 
 /**
- * هم‌ترازی امن خروجی JSON مدل با ورودی: اگر تعداد کم/زیاد شد، تا حد ممکن نگاشت
- * و خط‌های جامانده با متن اصلی پر می‌شوند تا هیچ خطی حذف نشود.
+ * هم‌ترازی خروجی مدل با ورودی بر اساس **شناسه**، نه جایگاه در آرایه.
+ *
+ * خروجی: آرایه‌ای به طول n؛ هر خانه ترجمه یا null (برای خطِ جامانده). خطِ جامانده
+ * عمداً null می‌ماند، نه متن اصلی، تا وسط زیرنویس فارسی خط انگلیسی ظاهر نشود.
+ *
+ * اگر مدل به‌جای اشیای {id, fa} فقط رشته برگرداند، فقط وقتی پذیرفته می‌شود که
+ * تعدادش دقیقاً برابر ورودی باشد؛ در غیر این صورت معلوم نیست کدام خط جا افتاده و
+ * نگاشتِ جایگاهی همهٔ خط‌های بعدی را جابه‌جا می‌کرد — پس خطای قابل‌جبران می‌دهیم
+ * تا دسته نصف و دوباره فرستاده شود.
  */
-function alignTranslations(texts, list) {
-  return texts.map((_orig, i) => {
-    const tr = Array.isArray(list) ? list[i] : undefined;
-    /*
-     * برای خطِ جامانده عمداً null برمی‌گردانیم، نه متن اصلی.
-     * (پیش‌تر متن مبدأ جایگزین می‌شد و نتیجه‌اش این بود که وسط زیرنویس فارسی،
-     *  ناگهان چند خط انگلیسی ظاهر می‌شد.) خط‌های null بعداً بازترجمه می‌شوند.
-     */
-    return typeof tr === 'string' && tr.trim() ? tr : null;
+function extractTranslations(parsed, n) {
+  const list = Array.isArray(parsed)
+    ? parsed
+    : parsed && Array.isArray(parsed.translations)
+      ? parsed.translations
+      : null;
+  if (!list) throw recoverableError('ساختار پاسخ مدل نامعتبر بود');
+
+  const out = new Array(n).fill(null);
+  const hasIds = list.some((x) => x && typeof x === 'object' && !Array.isArray(x));
+
+  if (hasIds) {
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      const id = Number(item.id);
+      const fa = typeof item.fa === 'string' ? item.fa
+        : typeof item.text === 'string' ? item.text
+          : typeof item.translation === 'string' ? item.translation : '';
+      if (!Number.isInteger(id) || id < 1 || id > n || !fa.trim()) continue;
+      if (out[id - 1] === null) out[id - 1] = fa.trim(); // شناسهٔ تکراری: اولی می‌ماند
+    }
+    return out;
+  }
+
+  if (list.length !== n) {
+    throw recoverableError(`تعداد خط‌های پاسخ (${list.length}) با ورودی (${n}) نمی‌خواند`);
+  }
+  list.forEach((s, i) => {
+    if (typeof s === 'string' && s.trim()) out[i] = s.trim();
   });
+  return out;
+}
+
+/** خط‌های «مبدأ → ترجمه» برای زمینهٔ فقط-خواندنی. */
+function formatContext(srcLines, faLines) {
+  return srcLines
+    .map((s, i) => (faLines && faLines[i] ? `${s}  →  ${faLines[i]}` : s))
+    .join('\n');
 }
 
 /**
@@ -359,7 +619,7 @@ function alignTranslations(texts, list) {
  */
 async function callClaude(system, user, model, msg, schema) {
   const apiKey = (msg.claudeApiKey || '').trim();
-  if (!apiKey) throw new Error('کلید Anthropic API وارد نشده است');
+  if (!apiKey) throw fatalError('کلید Anthropic API وارد نشده است');
 
   const outputConfig = { format: { type: 'json_schema', schema } };
   // پارامتر effort روی Haiku 4.5 خطا می‌دهد؛ فقط برای مدل‌هایی که پشتیبانی
@@ -376,7 +636,7 @@ async function callClaude(system, user, model, msg, schema) {
 
   let res;
   try {
-    res = await fetch(ANTHROPIC_URL, {
+    res = await fetchWithRetry(ANTHROPIC_URL, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -396,7 +656,7 @@ async function callClaude(system, user, model, msg, schema) {
       const err = await res.json();
       detail = (err && err.error && err.error.message) || '';
     } catch { /* بدنه JSON نبود */ }
-    if (res.status === 401) throw new Error('کلید Anthropic API نامعتبر است (۴۰۱)');
+    if (res.status === 401) throw fatalError('کلید Anthropic API نامعتبر است (۴۰۱)');
     if (res.status === 429) throw new Error('محدودیت نرخ Anthropic (۴۲۹) — کمی بعد دوباره امتحان کنید');
     if (res.status === 400) throw new Error('درخواست نامعتبر به Anthropic (۴۰۰)' + (detail ? ' — ' + detail : ''));
     throw new Error(`Anthropic: HTTP ${res.status}${detail ? ' — ' + detail : ''}`);
@@ -405,20 +665,20 @@ async function callClaude(system, user, model, msg, schema) {
   const data = await res.json();
 
   if (data.stop_reason === 'refusal') {
-    throw new Error('مدل به‌دلیل سیاست ایمنی از ترجمهٔ این بخش خودداری کرد');
+    throw recoverableError('مدل به‌دلیل سیاست ایمنی از ترجمهٔ این بخش خودداری کرد');
   }
 
   const textBlock = Array.isArray(data.content)
     ? data.content.find((b) => b.type === 'text')
     : null;
   if (!textBlock || typeof textBlock.text !== 'string') {
-    throw new Error('پاسخ نامعتبر از Anthropic (بدون متن)');
+    throw recoverableError('پاسخ نامعتبر از Anthropic (بدون متن)');
   }
 
   try {
     return JSON.parse(stripCodeFence(textBlock.text));
   } catch {
-    throw new Error('پاسخ Anthropic JSON معتبر نبود');
+    throw recoverableError('پاسخ Anthropic JSON معتبر نبود');
   }
 }
 
@@ -438,7 +698,7 @@ async function callClaude(system, user, model, msg, schema) {
  */
 async function callGemini(system, user, model, msg) {
   const apiKey = (msg.geminiApiKey || '').trim();
-  if (!apiKey) throw new Error('کلید Gemini API وارد نشده است');
+  if (!apiKey) throw fatalError('کلید Gemini API وارد نشده است');
 
   const isGemini3 = /^gemini-3/.test(model);
 
@@ -476,7 +736,7 @@ async function callGemini(system, user, model, msg) {
   const url = GEMINI_BASE + encodeURIComponent(model) + ':generateContent';
   let res;
   try {
-    res = await fetch(url, {
+    res = await fetchWithRetry(url, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -491,20 +751,31 @@ async function callGemini(system, user, model, msg) {
   if (!res.ok) {
     let detail = '';
     let reason = '';
+    let dailyQuota = false;
     try {
       const err = await res.json();
       detail = (err && err.error && err.error.message) || '';
       reason = (err && err.error && Array.isArray(err.error.details) &&
         err.error.details.map((d) => d.reason).filter(Boolean)[0]) || '';
+      dailyQuota = isDailyQuotaError(err);
     } catch { /* بدنه JSON نبود */ }
-    if (reason === 'API_KEY_INVALID' || res.status === 400) {
-      throw new Error('کلید Gemini API نامعتبر است' + (detail ? ' — ' + detail : ''));
+    // سهمیهٔ روزانه: دسته‌های بعدی هم همین خطا را می‌گیرند، پس کل ترجمه متوقف شود
+    if (res.status === 429 && dailyQuota) {
+      throw fatalError('سهمیهٔ روزانهٔ رایگان Gemini تمام شد (۴۲۹) — فردا دوباره امتحان کنید یا موتور دیگری انتخاب کنید');
+    }
+    // فقط وقتی واقعاً کلید ایراد دارد «کلید نامعتبر» بگو؛ هر ۴۰۰ دیگری (مثلاً
+    // نام مدلِ اشتباه یا درخواستِ بیش از حد بلند) پیام خودش را دارد
+    if (reason === 'API_KEY_INVALID') {
+      throw fatalError('کلید Gemini API نامعتبر است' + (detail ? ' — ' + detail : ''));
+    }
+    if (res.status === 400) {
+      throw new Error('درخواست نامعتبر به Gemini (۴۰۰)' + (detail ? ' — ' + detail : ''));
     }
     if (res.status === 429) {
-      throw new Error('محدودیت رایگان Gemini پر شد (۴۲۹) — کمی بعد یا فردا دوباره امتحان کنید');
+      throw new Error('محدودیت نرخ رایگان Gemini (۴۲۹) — کمی بعد دوباره امتحان کنید');
     }
     if (res.status === 403) {
-      throw new Error('دسترسی Gemini رد شد (۴۰۳) — کلید یا فعال‌بودن سرویس را بررسی کنید');
+      throw fatalError('دسترسی Gemini رد شد (۴۰۳) — کلید یا فعال‌بودن سرویس را بررسی کنید');
     }
     throw new Error(`Gemini: HTTP ${res.status}${detail ? ' — ' + detail : ''}`);
   }
@@ -513,7 +784,7 @@ async function callGemini(system, user, model, msg) {
 
   // بلاک ایمنی روی خودِ درخواست
   if (data.promptFeedback && data.promptFeedback.blockReason) {
-    throw new Error('Gemini این محتوا را به‌دلیل ایمنی رد کرد (' + data.promptFeedback.blockReason + ')');
+    throw recoverableError('Gemini این محتوا را به‌دلیل ایمنی رد کرد (' + data.promptFeedback.blockReason + ')');
   }
 
   const cand = Array.isArray(data.candidates) ? data.candidates[0] : null;
@@ -530,15 +801,15 @@ async function callGemini(system, user, model, msg) {
   if (!raw) {
     const fr = cand && cand.finishReason ? String(cand.finishReason) : '';
     if (fr === 'MAX_TOKENS') {
-      throw new Error('پاسخ Gemini ناقص ماند (سقف توکن) — دستهٔ کوچک‌تری امتحان می‌شود');
+      throw recoverableError('پاسخ Gemini ناقص ماند (سقف توکن) — دستهٔ کوچک‌تری امتحان می‌شود');
     }
-    throw new Error('پاسخ خالی از Gemini' + (fr ? ` (${fr})` : ''));
+    throw recoverableError('پاسخ خالی از Gemini' + (fr ? ` (${fr})` : ''));
   }
 
   try {
     return JSON.parse(stripCodeFence(raw));
   } catch {
-    throw new Error('پاسخ Gemini JSON معتبر نبود');
+    throw recoverableError('پاسخ Gemini JSON معتبر نبود');
   }
 }
 
@@ -557,7 +828,7 @@ async function callGemini(system, user, model, msg) {
  */
 async function callDeepSeek(system, user, model, msg) {
   const apiKey = (msg.deepseekApiKey || '').trim();
-  if (!apiKey) throw new Error('کلید DeepSeek API وارد نشده است');
+  if (!apiKey) throw fatalError('کلید DeepSeek API وارد نشده است');
 
   const body = {
     model,
@@ -574,7 +845,7 @@ async function callDeepSeek(system, user, model, msg) {
 
   let res;
   try {
-    res = await fetch(DEEPSEEK_URL, {
+    res = await fetchWithRetry(DEEPSEEK_URL, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -592,8 +863,8 @@ async function callDeepSeek(system, user, model, msg) {
       const err = await res.json();
       detail = (err && err.error && err.error.message) || '';
     } catch { /* بدنه JSON نبود */ }
-    if (res.status === 401) throw new Error('کلید DeepSeek API نامعتبر است (۴۰۱)');
-    if (res.status === 402) throw new Error('موجودی حساب DeepSeek کافی نیست (۴۰۲)');
+    if (res.status === 401) throw fatalError('کلید DeepSeek API نامعتبر است (۴۰۱)');
+    if (res.status === 402) throw fatalError('موجودی حساب DeepSeek کافی نیست (۴۰۲)');
     if (res.status === 429) throw new Error('محدودیت نرخ DeepSeek (۴۲۹) — کمی بعد دوباره امتحان کنید');
     throw new Error(`DeepSeek: HTTP ${res.status}${detail ? ' — ' + detail : ''}`);
   }
@@ -606,13 +877,13 @@ async function callDeepSeek(system, user, model, msg) {
   if (!raw) {
     // خودِ مستندات DeepSeek هشدار داده که گاهی محتوای خالی برمی‌گردد
     const fr = choice && choice.finish_reason ? ` (${choice.finish_reason})` : '';
-    throw new Error('پاسخ خالی از DeepSeek' + fr);
+    throw recoverableError('پاسخ خالی از DeepSeek' + fr);
   }
 
   try {
     return JSON.parse(stripCodeFence(raw));
   } catch {
-    throw new Error('پاسخ DeepSeek JSON معتبر نبود');
+    throw recoverableError('پاسخ DeepSeek JSON معتبر نبود');
   }
 }
 
@@ -634,7 +905,7 @@ async function callDeepSeek(system, user, model, msg) {
  */
 async function callOpenRouter(system, user, model, msg) {
   const apiKey = (msg.openrouterApiKey || '').trim();
-  if (!apiKey) throw new Error('توکن OpenRouter وارد نشده است');
+  if (!apiKey) throw fatalError('توکن OpenRouter وارد نشده است');
 
   const headers = {
     'content-type': 'application/json',
@@ -658,7 +929,7 @@ async function callOpenRouter(system, user, model, msg) {
     const body = withJsonMode
       ? { ...baseBody, response_format: { type: 'json_object' } }
       : baseBody;
-    return fetch(OPENROUTER_URL, {
+    return fetchWithRetry(OPENROUTER_URL, {
       method: 'POST',
       headers,
       body: JSON.stringify(body)
@@ -669,7 +940,8 @@ async function callOpenRouter(system, user, model, msg) {
   try {
     res = await send(true);
     // بعضی مدل‌ها حالت json را پشتیبانی نمی‌کنند → یک‌بار بدون آن تکرار کن
-    if (res.status === 400 || res.status === 404 || res.status === 422) {
+    // (۴۰۴ یعنی نام مدل اشتباه است؛ تکرارش بی‌فایده است)
+    if (res.status === 400 || res.status === 422) {
       res = await send(false);
     }
   } catch (e) {
@@ -682,8 +954,8 @@ async function callOpenRouter(system, user, model, msg) {
       const err = await res.json();
       detail = (err && err.error && err.error.message) || '';
     } catch { /* بدنه JSON نبود */ }
-    if (res.status === 401) throw new Error('توکن OpenRouter نامعتبر است (۴۰۱)');
-    if (res.status === 402) throw new Error('اعتبار حساب OpenRouter کافی نیست (۴۰۲)');
+    if (res.status === 401) throw fatalError('توکن OpenRouter نامعتبر است (۴۰۱)');
+    if (res.status === 402) throw fatalError('اعتبار حساب OpenRouter کافی نیست (۴۰۲)');
     if (res.status === 429) throw new Error('محدودیت نرخ OpenRouter (۴۲۹) — کمی بعد دوباره امتحان کنید');
     throw new Error(`OpenRouter: HTTP ${res.status}${detail ? ' — ' + detail : ''}`);
   }
@@ -700,13 +972,13 @@ async function callOpenRouter(system, user, model, msg) {
     : '';
   if (!raw) {
     const fr = choice && choice.finish_reason ? ` (${choice.finish_reason})` : '';
-    throw new Error('پاسخ خالی از OpenRouter' + fr);
+    throw recoverableError('پاسخ خالی از OpenRouter' + fr);
   }
 
   try {
     return JSON.parse(stripCodeFence(raw));
   } catch {
-    throw new Error('پاسخ OpenRouter JSON معتبر نبود');
+    throw recoverableError('پاسخ OpenRouter JSON معتبر نبود');
   }
 }
 
@@ -714,7 +986,17 @@ async function callOpenRouter(system, user, model, msg) {
 
 const TRANSLATION_SCHEMA = {
   type: 'object',
-  properties: { translations: { type: 'array', items: { type: 'string' } } },
+  properties: {
+    translations: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { id: { type: 'integer' }, fa: { type: 'string' } },
+        required: ['id', 'fa'],
+        additionalProperties: false
+      }
+    }
+  },
   required: ['translations'],
   additionalProperties: false
 };
@@ -748,39 +1030,95 @@ async function llmJson(engine, model, system, user, msg, schema) {
 }
 
 /**
- * ترجمهٔ یک دسته خط با هر موتور مدل‌زبانی (Gemini / Claude / DeepSeek).
+ * ترجمهٔ یک دسته خط با هر موتور مدل‌زبانی (Gemini / Claude / DeepSeek / OpenRouter).
  *
- * اگر مدل تعداد خط کمتری برگرداند (هم‌ترازی به‌هم بخورد)، خط‌های جامانده در یک
- * درخواستِ کوچکِ دوم دوباره ترجمه می‌شوند. هرچه بماند null باقی می‌ماند تا
- * هرگز متن انگلیسی به‌جای ترجمه نمایش داده نشود.
+ * سه حالت:
+ *  - پاسخ کامل: همان برمی‌گردد.
+ *  - پاسخ نامعتبر (JSON خراب، بریده‌شده در سقف توکن، تعداد ناجور) یا بیش از یک‌چهارمِ
+ *    خط‌ها جامانده: دسته نصف می‌شود و هر نیمه با زمینهٔ نیمهٔ دیگر دوباره ترجمه
+ *    می‌شود (حداکثر LLM_MAX_SPLIT_DEPTH بار).
+ *  - چند خطِ پراکندهٔ جامانده: فقط همان‌ها با خط‌های اطرافشان به‌عنوان زمینه دوباره
+ *    فرستاده می‌شوند.
+ * هرچه در نهایت بماند null است تا هرگز متن انگلیسی به‌جای ترجمه نمایش داده نشود.
  */
-async function translateLLM(texts, sl, engine, model, msg, isRetry) {
-  const { system, user } = buildSubtitlePrompt(texts, sl, msg);
-  const parsed = await llmJson(engine, model, system, user, msg, TRANSLATION_SCHEMA);
-  // بعضی مدل‌ها مستقیم آرایه برمی‌گردانند و بعضی داخل کلید translations
-  const list = Array.isArray(parsed)
-    ? parsed
-    : parsed && Array.isArray(parsed.translations)
-      ? parsed.translations
-      : null;
-  if (!list) throw new Error('ساختار پاسخ مدل نامعتبر بود');
-
-  const out = alignTranslations(texts, list);
+async function translateLLM(texts, sl, engine, model, msg, depth = 0) {
+  let out;
+  try {
+    const { system, user } = buildSubtitlePrompt(texts, sl, msg);
+    const parsed = await llmJson(engine, model, system, user, msg, TRANSLATION_SCHEMA);
+    out = extractTranslations(parsed, texts.length);
+  } catch (e) {
+    if (!(e && e.recoverable) || texts.length < 2 || depth >= LLM_MAX_SPLIT_DEPTH) throw e;
+    return translateHalves(texts, sl, engine, model, msg, depth);
+  }
 
   const missing = [];
   out.forEach((v, i) => { if (v === null) missing.push(i); });
+  if (!missing.length || depth >= LLM_MAX_SPLIT_DEPTH) return out;
 
-  if (missing.length && !isRetry) {
+  // جاافتادگیِ زیاد یعنی مدل احتمالاً خط‌ها را ادغام کرده؛ به نیمه‌ها اعتماد بیشتری است
+  if (texts.length >= 4 && missing.length > texts.length / 4) {
     try {
-      const again = await translateLLM(
-        missing.map((i) => texts[i]), sl, engine, model, msg, true
-      );
-      again.forEach((v, k) => { if (v) out[missing[k]] = v; });
-    } catch {
-      /* بازتلاش اختیاری است؛ خط‌های باقی‌مانده null می‌مانند (نه انگلیسی) */
+      return await translateHalves(texts, sl, engine, model, msg, depth);
+    } catch (e) {
+      if (e && e.fatal) throw e;
+      return out; // دست‌کم خط‌های ترجمه‌شدهٔ همین پاسخ از دست نروند
     }
   }
+
+  // چند خطِ پراکنده: فقط همان‌ها، با زمینهٔ خط‌های پیش و پس از آن‌ها در همین دسته
+  const first = missing[0];
+  const last = missing[missing.length - 1];
+  const before = Math.max(0, first - 3);
+  const subMsg = {
+    ...msg,
+    prevContext: first > 0
+      ? formatContext(texts.slice(before, first), out.slice(before, first))
+      : msg.prevContext,
+    nextContext: last < texts.length - 1
+      ? formatContext(texts.slice(last + 1, last + 4), out.slice(last + 1, last + 4))
+      : msg.nextContext
+  };
+  try {
+    const again = await translateLLM(
+      missing.map((i) => texts[i]), sl, engine, model, subMsg, LLM_MAX_SPLIT_DEPTH
+    );
+    again.forEach((v, k) => { if (v) out[missing[k]] = v; });
+  } catch (e) {
+    if (e && e.fatal) throw e;
+    /* بازتلاش اختیاری است؛ خط‌های باقی‌مانده null می‌مانند (نه انگلیسی) */
+  }
   return out;
+}
+
+/**
+ * دسته را نصف می‌کند؛ هر نیمه زمینهٔ نیمهٔ دیگر را می‌بیند.
+ * اگر فقط یک نیمه شکست بخورد، ترجمهٔ نیمهٔ دیگر نگه داشته می‌شود و خط‌های نیمهٔ
+ * شکست‌خورده null می‌مانند (content.js آن‌ها را بعداً دوباره می‌فرستد). فقط اگر
+ * هر دو نیمه شکست بخورند خطا پرتاب می‌شود.
+ */
+async function translateHalves(texts, sl, engine, model, msg, depth) {
+  const mid = Math.ceil(texts.length / 2);
+  const left = texts.slice(0, mid);
+  const right = texts.slice(mid);
+  let lastErr = null;
+  const half = async (part, partMsg) => {
+    try {
+      return await translateLLM(part, sl, engine, model, partMsg, depth + 1);
+    } catch (e) {
+      if (e && e.fatal) throw e;
+      lastErr = e;
+      return null;
+    }
+  };
+  const leftOut = await half(left, { ...msg, nextContext: right.slice(0, 3).join('\n') });
+  const rightOut = await half(right, {
+    ...msg,
+    prevContext: formatContext(left.slice(-3), leftOut ? leftOut.slice(-3) : null)
+  });
+  if (!leftOut && !rightOut) throw lastErr;
+  return (leftOut || new Array(left.length).fill(null))
+    .concat(rightOut || new Array(right.length).fill(null));
 }
 
 // ------------------------------------------ واژه‌نامه و زمینهٔ ویدیو (دقت بالاتر)
@@ -795,6 +1133,7 @@ async function translateLLM(texts, sl, engine, model, msg, isRetry) {
  * این واژه‌نامه سپس در همهٔ دسته‌های ترجمه تزریق می‌شود.
  */
 async function handleBuildGlossary(msg) {
+  msg = await withApiKeys(msg);
   const engine = msg.engine;
   if (!LLM_ENGINE_NAMES.includes(engine)) {
     throw new Error('واژه‌نامه فقط با موتورهای هوش مصنوعی ساخته می‌شود');
@@ -837,7 +1176,7 @@ async function handleBuildGlossary(msg) {
     glossary: glossary
       .filter((g) => g && typeof g.term === 'string' && typeof g.fa === 'string')
       .slice(0, 25)
-      .map((g) => ({ term: g.term.slice(0, 60), fa: g.fa.slice(0, 60) }))
+      .map((g) => ({ term: g.term.slice(0, 60), fa: normalizeOutput(g.fa.slice(0, 60), 'fa') }))
   };
 }
 
@@ -857,7 +1196,7 @@ async function translateLibre(texts, sl, tl, baseUrl, apiKey) {
   };
   if (apiKey) payload.api_key = apiKey;
 
-  const res = await fetch(root + '/translate', {
+  const res = await fetchWithRetry(root + '/translate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)

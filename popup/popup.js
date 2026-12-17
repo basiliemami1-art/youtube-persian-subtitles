@@ -15,16 +15,17 @@ const DEFAULT_SETTINGS = {
   progressiveReveal: false,
   engine: 'gemini',
   libreUrl: 'https://libretranslate.com',
-  libreApiKey: '',
-  claudeApiKey: '',
   claudeModel: 'claude-opus-4-8',
-  geminiApiKey: '',
   geminiModel: 'gemini-3.6-flash',
-  deepseekApiKey: '',
   deepseekModel: 'deepseek-v4-flash',
-  openrouterApiKey: '',
   openrouterModel: 'anthropic/claude-opus-5'
 };
+
+/*
+ * کلیدهای API جدا از بقیهٔ تنظیمات، در chrome.storage.local: با حساب گوگل همگام
+ * نمی‌شوند و فقط پاپ‌آپ و background.js آن‌ها را می‌خوانند (نه content script).
+ */
+const API_KEY_NAMES = ['libreApiKey', 'claudeApiKey', 'geminiApiKey', 'deepseekApiKey', 'openrouterApiKey'];
 
 const STATUS_FA = {
   idle: 'در انتظار ویدیو',
@@ -149,7 +150,16 @@ async function refreshState() {
 // ---------------------------------------------------------------- تنظیمات
 
 async function loadSettingsIntoUI() {
-  const s = { ...DEFAULT_SETTINGS, ...(await chrome.storage.sync.get(DEFAULT_SETTINGS)) };
+  // کلیدهای نسخه‌های قبلی (در storage.sync) اول به storage.local منتقل شوند
+  try {
+    await chrome.runtime.sendMessage({ type: 'MIGRATE_KEYS' });
+  } catch { /* سرویس‌ورکر در دسترس نبود؛ انتقال در اجرای بعدی انجام می‌شود */ }
+  const keys = await chrome.storage.local.get(API_KEY_NAMES);
+  const s = {
+    ...DEFAULT_SETTINGS,
+    ...(await chrome.storage.sync.get(DEFAULT_SETTINGS)),
+    ...Object.fromEntries(API_KEY_NAMES.map((k) => [k, typeof keys[k] === 'string' ? keys[k] : '']))
+  };
   $('enabledToggle').checked = !!s.enabled;
   $('fontSizeRange').value = s.fontSize;
   $('fontSizeValue').textContent = s.fontSize;
@@ -177,14 +187,18 @@ function saveSetting(patch) {
   chrome.storage.sync.set(patch);
 }
 
+/** ذخیرهٔ کلید در storage.local و خبر دادن به تب یوتیوب تا در صورت نیاز از نو ترجمه کند. */
+async function saveKey(patch) {
+  await chrome.storage.local.set(patch);
+  sendToContent({ type: 'KEYS_CHANGED' });
+}
+
 let libreSaveTimer = null;
 function debouncedSaveLibre() {
   if (libreSaveTimer) clearTimeout(libreSaveTimer);
   libreSaveTimer = setTimeout(() => {
-    saveSetting({
-      libreUrl: $('libreUrl').value.trim() || DEFAULT_SETTINGS.libreUrl,
-      libreApiKey: $('libreApiKey').value.trim()
-    });
+    saveSetting({ libreUrl: $('libreUrl').value.trim() || DEFAULT_SETTINGS.libreUrl });
+    saveKey({ libreApiKey: $('libreApiKey').value.trim() });
   }, 600);
 }
 
@@ -192,7 +206,7 @@ let claudeSaveTimer = null;
 function debouncedSaveClaudeKey() {
   if (claudeSaveTimer) clearTimeout(claudeSaveTimer);
   claudeSaveTimer = setTimeout(() => {
-    saveSetting({ claudeApiKey: $('claudeApiKey').value.trim() });
+    saveKey({ claudeApiKey: $('claudeApiKey').value.trim() });
   }, 600);
 }
 
@@ -200,7 +214,7 @@ let geminiSaveTimer = null;
 function debouncedSaveGeminiKey() {
   if (geminiSaveTimer) clearTimeout(geminiSaveTimer);
   geminiSaveTimer = setTimeout(() => {
-    saveSetting({ geminiApiKey: $('geminiApiKey').value.trim() });
+    saveKey({ geminiApiKey: $('geminiApiKey').value.trim() });
   }, 600);
 }
 
@@ -209,9 +223,9 @@ function debouncedSaveOpenrouter() {
   if (openrouterSaveTimer) clearTimeout(openrouterSaveTimer);
   openrouterSaveTimer = setTimeout(() => {
     saveSetting({
-      openrouterApiKey: $('openrouterApiKey').value.trim(),
       openrouterModel: $('openrouterModel').value.trim() || DEFAULT_SETTINGS.openrouterModel
     });
+    saveKey({ openrouterApiKey: $('openrouterApiKey').value.trim() });
   }, 600);
 }
 
@@ -219,7 +233,7 @@ let deepseekSaveTimer = null;
 function debouncedSaveDeepseekKey() {
   if (deepseekSaveTimer) clearTimeout(deepseekSaveTimer);
   deepseekSaveTimer = setTimeout(() => {
-    saveSetting({ deepseekApiKey: $('deepseekApiKey').value.trim() });
+    saveKey({ deepseekApiKey: $('deepseekApiKey').value.trim() });
   }, 600);
 }
 

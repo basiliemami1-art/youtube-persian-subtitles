@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Persian Subtitles — زیرنویس فارسی یوتیوب",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "دریافت زیرنویس (CC) ویدیوهای یوتیوب، ترجمه خودکار به فارسی و نمایش هماهنگ روی ویدیو",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
@@ -39,7 +39,7 @@
     },
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["content/content.js"],
+      "js": ["lib/text-utils.js", "content/content.js"],
       "css": ["content/overlay.css"],
       "run_at": "document_idle"
     }

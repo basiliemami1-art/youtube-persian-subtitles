@@ -17,6 +17,11 @@ jobs:
       - name: Check out the tagged source
         uses: actions/checkout@v6
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Verify tag and extension versions match
         shell: bash
         run: |
@@ -33,6 +38,9 @@ jobs:
         run: |
           find . -type f -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
 
+      - name: Run tests
+        run: node --test tests/*.test.js
+
       - name: Build installable ZIP
         shell: bash
         run: |
@@ -40,7 +48,7 @@ jobs:
           mkdir -p "$package_dir/.github"
 
           cp manifest.json LICENSE README.md CHANGELOG.md background.js "$package_dir/"
-          cp -R icons content popup "$package_dir/"
+          cp -R icons content lib popup "$package_dir/"
           cp -R .github/assets "$package_dir/.github/"
 
           (cd dist && zip -9 -q -r youtube-persian-subtitles.zip youtube-persian-subtitles)
