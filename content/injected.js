@@ -99,22 +99,24 @@
 
   document.addEventListener(REQ_EVENT, (ev) => {
     const requestId = typeof ev.detail === 'string' ? ev.detail : '';
-    const payload = { requestId, videoId: null, tracks: [] };
+    const payload = { requestId, videoId: null, tracks: [], description: '' };
 
     const pr = getPlayerResponse();
     if (pr) {
       payload.videoId = (pr.videoDetails && pr.videoDetails.videoId) || null;
-      const list =
-        (pr.captions &&
-          pr.captions.playerCaptionsTracklistRenderer &&
-          pr.captions.playerCaptionsTracklistRenderer.captionTracks) ||
-        [];
-      payload.tracks = list.map((t) => ({
+      // املای درست نام‌ها و اصطلاحات معمولاً در توضیحات ویدیو هست
+      payload.description = String((pr.videoDetails && pr.videoDetails.shortDescription) || '').slice(0, 1500);
+      const captions = (pr.captions && pr.captions.playerCaptionsTracklistRenderer) || {};
+      const list = captions.captionTracks || [];
+      const audio = (captions.audioTracks || [])[captions.defaultAudioTrackIndex || 0];
+      const defaultIndex = audio ? audio.defaultCaptionTrackIndex : undefined;
+      payload.tracks = list.map((t, i) => ({
         baseUrl: t.baseUrl,
         languageCode: t.languageCode || '',
         vssId: t.vssId || '',
         kind: t.kind || '', // 'asr' یعنی زیرنویس خودکار (تولید ماشینی)
         isTranslatable: !!t.isTranslatable,
+        isDefault: i === defaultIndex,
         name: trackName(t)
       }));
     }

@@ -453,13 +453,32 @@
       const compatible = tracks.filter(t => ['en', 'fa'].includes(trackLanguage(t)));
       if (compatible.length) candidates = compatible;
     }
-    const manual = candidates.find((t) => t.kind !== 'asr');
-    return manual || candidates[0];
+    /*
+     * ترتیب یوتیوب الفبایی است؛ برداشتنِ «اولین ترک دستی» یعنی ترجمه از عربی یا
+     * آفریکانس برای ویدیویی انگلیسی — ترجمهٔ ترجمه. در عوض:
+     *   ۱. زیرنویس فارسیِ خود ویدیو، چون دیگر ترجمه‌ای لازم نیست؛
+     *   ۲. زیرنویس دستی به زبان گوینده، بعد ترک پیش‌فرض ویدیو، بعد انگلیسی؛
+     *   ۳. زیرنویس خودکارِ زبان گوینده، که از ترجمه به زبان سوم وفادارتر است.
+     */
+    const manual = candidates.filter(t => t.kind !== 'asr');
+    const inLanguage = lang => lang && manual.find(t => trackLanguage(t) === lang);
+    const asr = candidates.filter(t => t.kind === 'asr');
+    const byDefault = candidates.find(t => t.isDefault);
+    // ویدیوی دوبله‌شده برای هر صدا یک ترک خودکار دارد؛ آنجا ترک پیش‌فرض راهنماست
+    const spoken = asr.length === 1 ? asr[0] : byDefault || asr[0];
+    return inLanguage('fa') ||
+      (spoken && inLanguage(trackLanguage(spoken))) ||
+      (byDefault && inLanguage(trackLanguage(byDefault))) ||
+      inLanguage('en') ||
+      (spoken && asr.find(t => trackLanguage(t) === trackLanguage(spoken))) ||
+      asr[0] || manual[0];
   }
 
   function trackLanguage(track) {
     return String(track?.languageCode || 'auto').split('-')[0].toLowerCase();
   }
+
+  const isPersianTrack = track => trackLanguage(track) === 'fa';
 
   function localTrackError(track = state.activeTrack) {
     if (!LOCAL_ENGINES.includes(state.settings.engine) || ['en', 'fa', 'auto'].includes(trackLanguage(track))) return '';
@@ -627,16 +646,16 @@
    * خروجی: { cues, persian } — persian=true یعنی متن همین حالا فارسی است.
    */
   async function obtainCues(videoId, track, gen) {
-    const isPersianTrack = (track.languageCode || '').toLowerCase().startsWith('fa');
+    const alreadyPersian = isPersianTrack(track);
     const useYtTranslate =
-      !isPersianTrack && state.settings.engine === 'auto' && track.isTranslatable;
+      !alreadyPersian && state.settings.engine === 'auto' && track.isTranslatable;
 
     // Preserve source text for bilingual view, search and SRT.
     const original = await tryFetchCues(track, false);
     if (gen !== state.generation) return null;
-    if (original) return { cues: original, persian: isPersianTrack };
+    if (original) return { cues: original, persian: alreadyPersian };
     // --- راهبرد الف: دانلود مستقیم
-    if (isPersianTrack) {
+    if (alreadyPersian) {
       const cues = await tryFetchCues(track, false);
       if (cues) return { cues, persian: true };
     } else if (useYtTranslate) {
@@ -645,18 +664,18 @@
     }
     if (gen !== state.generation) return null;
     let cues = await tryFetchCues(track, false);
-    if (cues) return { cues, persian: isPersianTrack };
+    if (cues) return { cues, persian: alreadyPersian };
     if (gen !== state.generation) return null;
 
     // --- راهبرد ب/ج: شنود از پخش‌کننده
     setStatus('fetching', 'در حال دریافت زیرنویس از پخش‌کننده…');
-    if (isPersianTrack || useYtTranslate) {
-      cues = await captureCuesViaPlayer(videoId, track, isPersianTrack ? '' : TARGET_LANG, gen);
+    if (alreadyPersian || useYtTranslate) {
+      cues = await captureCuesViaPlayer(videoId, track, alreadyPersian ? '' : TARGET_LANG, gen);
       if (cues) return { cues, persian: true };
       if (gen !== state.generation) return null;
     }
     cues = await captureCuesViaPlayer(videoId, track, '', gen);
-    if (cues) return { cues, persian: isPersianTrack };
+    if (cues) return { cues, persian: alreadyPersian };
     return null;
   }
 
@@ -701,6 +720,7 @@
         type: 'BUILD_GLOSSARY',
         sample: sampled.join('\n'),
         videoTitle: videoTitle(),
+        videoDescription: state.description,
         engine: glossaryEngine,
         ...llmOptions()
       });
@@ -1769,6 +1789,7 @@
     lastAutoResumeAt = 0;
     state.cacheId = null;
     state.nativePersian = false;
+    state.description = '';
     state.glossary = { topic: '', register: '', terms: [] };
     state.retranslating = new Set();
     state.checkpointError = false;
@@ -1799,6 +1820,7 @@
     }
 
     state.tracks = normalizeTracks(data.tracks);
+    state.description = data.description || '';
     if (!state.tracks.length) {
       setStatus('no_captions', 'این ویدیو زیرنویس (CC) ندارد');
       showToast('این ویدیو زیرنویس (CC) ندارد — ترجمه فارسی ممکن نیست');
@@ -1833,7 +1855,9 @@
       if (result.persian) {
         state.nativePersian = true;
         result.cues.forEach((c) => (c.fa = PfsText.normalizePersian(c.text)));
-        setStatus('ready', `آماده — ${result.cues.length} خط`, 1);
+        setStatus('ready', isPersianTrack(track)
+          ? `آماده — زیرنویس فارسیِ خود ویدیو (${result.cues.length.toLocaleString('fa-IR')} خط)`
+          : `آماده — ${result.cues.length} خط`, 1);
         showToast('زیرنویس فارسی آماده شد ✓', 2500);
         return;
       }

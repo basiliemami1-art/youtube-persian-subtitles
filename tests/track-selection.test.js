@@ -45,12 +45,36 @@ for (const engine of ['local', 'hybrid']) {
   });
 }
 
-test('multilingual engines retain existing track selection and accept non-English tracks', () => {
+test('multilingual engines translate from the spoken language, not from the first track in the list', () => {
   const a = loadContent({ expose: ['pickTrack', 'localTrackError'] });
   for (const engine of ['google', 'auto', 'gemini', 'bai', 'libre']) {
     a.state.settings.engine = engine;
-    assert.equal(a.pickTrack([french, englishAuto], 'auto'), french);
+    assert.equal(a.pickTrack([french, englishAuto], 'auto'), englishAuto);
+    assert.equal(a.pickTrack([french], 'auto'), french);
     assert.equal(a.pickTrack([french, englishAuto], 'en-auto'), englishAuto);
     assert.equal(a.localTrackError(french), '');
   }
+});
+
+test('automatic selection on track lists shaped like real videos', () => {
+  const { pickTrack } = loadContent({ expose: ['pickTrack'] });
+  const manual = (languageCode, extra) => ({ id: languageCode, languageCode, kind: '', ...extra });
+  const asr = languageCode => ({ id: 'a.' + languageCode, languageCode, kind: 'asr' });
+  const pick = tracks => pickTrack(tracks, 'auto').id;
+  // TED: ده‌ها زبان به ترتیب الفبا، با ترجمهٔ فارسیِ آماده
+  assert.equal(pick([manual('ar'), manual('en', { isDefault: true }), manual('fa'), asr('en')]), 'fa');
+  // همان بدون فارسی
+  assert.equal(pick([manual('ar'), manual('en-US', { isDefault: true }), asr('en')]), 'en-US');
+  // بدون ترک خودکار، ترک پیش‌فرض زبان ویدیو را می‌گوید
+  assert.equal(pick([manual('ar'), manual('en'), manual('de', { isDefault: true })]), 'de');
+  // گویندهٔ کره‌ای: ترجمهٔ انسانیِ انگلیسی از تشخیص گفتار دقیق‌تر است
+  assert.equal(pick([manual('ar'), manual('en'), asr('ko')]), 'en');
+  assert.equal(pick([manual('ar'), asr('ko')]), 'a.ko');
+  // ویدیوی دوبله‌شده: چند ترک خودکار
+  assert.equal(pick([manual('ar'), manual('en', { isDefault: true }), asr('ar'), asr('en')]), 'en');
+  // ترک فارسیِ خودکار «زیرنویس فارسی» نیست، مگر گوینده فارسی حرف بزند
+  assert.equal(pick([manual('en', { isDefault: true }), asr('en'), asr('fa')]), 'en');
+  assert.equal(pick([manual('ar'), asr('fa')]), 'a.fa');
+  // انتخاب کاربر همیشه مقدم است
+  assert.equal(pickTrack([manual('ar'), manual('fa')], 'ar').id, 'ar');
 });

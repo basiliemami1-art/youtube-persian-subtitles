@@ -126,6 +126,16 @@
   visibility: hidden !important;
 }
 
+/* وقتی CC یوتیوب روشن است متنش روی زیرنویس فارسی می‌افتد؛ تا زیرنویس ما دیده می‌شود
+   پنهانش کن. برگشتش کمی دیرتر است تا در فاصلهٔ کوتاه دو جمله چشمک نزند. */
+#movie_player .ytp-caption-window-container {
+  transition: visibility 0s linear 0.6s;
+}
+#movie_player:has(.pfs-overlay.pfs-visible) .ytp-caption-window-container {
+  visibility: hidden !important;
+  transition-delay: 0s;
+}
+
 /* پیام‌های وضعیت (toast) گوشه پخش‌کننده */
 .pfs-toast {
   position: absolute;
