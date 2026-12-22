@@ -724,7 +724,7 @@
       const res = await sendRuntime({
         type: 'BUILD_GLOSSARY',
         sample: sampled.join('\n'),
-        videoTitle: document.title.replace(/\s*-\s*YouTube\s*$/i, '').trim(),
+        videoTitle: videoTitle(),
         engine: glossaryEngine,
         ...llmCredentials()
       });
@@ -812,7 +812,7 @@
       prevContext: buildPrevContext(firstMember),
       nextContext: Number.isInteger(lastMember) ? buildNextContext(lastMember) : '',
       sourceLang: state.activeTrack?.languageCode || 'auto', targetLang: TARGET_LANG,
-      videoTitle: document.title.replace(/\s*-\s*YouTube\s*$/i, '').trim(),
+      videoTitle: videoTitle(),
       cacheScope: state.cacheId, engine: s.engine,
       libreUrl: s.libreUrl, libreApiKey: s.libreApiKey,
       localUrl: s.localUrl, repairEngine: s.repairEngine, confidenceGate: s.confidenceGate,
@@ -886,6 +886,12 @@
     }
   }
 
+  /** عنوان ویدیو برای پرامپت، بدون تعداد اعلان‌ها و پسوند یوتیوب. */
+  function videoTitle() {
+    return PFSWorkflow.stripNotificationCount(document.title)
+      .replace(/\s*-\s*YouTube\s*$/i, '').trim();
+  }
+
   function translationUnits() {
     return PFSSegmenter.buildTranslationUnits(state.cues, {
       maxChars: TRANSLATION_UNIT_MAX_CHARS, maxGapMs: TRANSLATION_UNIT_MAX_GAP_MS,
@@ -910,14 +916,22 @@
     // بازیابی تدریجی هر cue نگه داشته می‌شود.
     const weights = unit.members.map(i => Math.max(1, state.cues[i].end - state.cues[i].start));
     const parts = PFSSegmenter.splitPersianAcross(text, weights);
+    unit.members.forEach((i, k) => {
+      state.cues[i].fa = parts[k] || text;
+      state.cues[i].reviewPending = reviewPending;
+    });
+    attachUnit(unit, text);
+    state.revision++;
+    state.partialDisplayReady = true;
+  }
+
+  /** جملهٔ کامل و بازهٔ آن را روی همهٔ خط‌های واحد می‌گذارد؛ نمایش و SRT از همین می‌خوانند. */
+  function attachUnit(unit, text) {
     const first = unit.members[0];
     const last = unit.members[unit.members.length - 1];
-    const unitKey = `${first}:${last}`;
-    unit.members.forEach((i, k) => {
+    unit.members.forEach(i => {
       const cue = state.cues[i];
-      cue.fa = parts[k] || text;
-      cue.reviewPending = reviewPending;
-      cue.unitKey = unitKey;
+      cue.unitKey = `${first}:${last}`;
       cue.unitFa = text;
       cue.unitSource = unit.text;
       cue.unitStart = unit.start;
@@ -925,8 +939,27 @@
       cue.unitFirst = first;
       cue.unitLast = last;
     });
-    state.revision++;
-    state.partialDisplayReady = true;
+  }
+
+  /**
+   * بازسازی جملهٔ کامل بعد از خواندن کش.
+   *
+   * مرز واحدها از متن مبدأ قطعی به دست می‌آید، پس فقط خود جمله ذخیره می‌شود.
+   * کش‌های قدیمی همان را هم ندارند؛ آنجا تکه‌ها به هم چسبانده می‌شوند تا
+   * ویدیوهای قبلی بدون خرج دوبارهٔ سهمیه درست نمایش داده شوند. وقتی جمله از
+   * تعداد خط‌ها کوتاه‌تر بوده، splitPersianAcross یک واژه را تکرار کرده است.
+   */
+  function restoreUnits(rows) {
+    for (const unit of translationUnits()) {
+      const parts = unit.members.map(i => state.cues[i].fa);
+      if (!parts.every(part => typeof part === 'string' && part.trim())) continue;
+      const saved = rows[unit.members[0]]?.unitFa;
+      const singleWords = parts.every(part => !/\s/.test(part.trim()));
+      const text = saved || parts
+        .filter((part, k) => !singleWords || k === 0 || part !== parts[k - 1])
+        .join(' ');
+      attachUnit(unit, text);
+    }
   }
 
   async function translateWithDraft(gen) {
@@ -1072,11 +1105,9 @@
         if (cue && typeof row.fa === 'string') {
           cue.fa = row.fa;
           cue.reviewPending = !!row.reviewPending;
-          for (const key of ['unitKey', 'unitFa', 'unitSource', 'unitStart', 'unitEnd', 'unitFirst', 'unitLast']) {
-            if (row[key] !== undefined) cue[key] = row[key];
-          }
         }
       }
+      restoreUnits(res.entry.rows || {});
       if (res.entry.glossary) state.glossary = res.entry.glossary;
       state.partialDisplayReady = state.cues.some(c => c.fa);
       state.revision++;
@@ -1091,13 +1122,8 @@
         i,
         fa: cue.fa || '',
         reviewPending: !!cue.reviewPending,
-        unitKey: cue.unitKey,
-        unitFa: cue.unitFa,
-        unitSource: cue.unitSource,
-        unitStart: cue.unitStart,
-        unitEnd: cue.unitEnd,
-        unitFirst: cue.unitFirst,
-        unitLast: cue.unitLast,
+        // یک‌بار برای هر واحد؛ بقیه هنگام خواندن از translationUnits بازسازی می‌شود
+        unitFa: cue.unitFirst === i ? cue.unitFa : undefined,
         at: Date.now()
       };
     });

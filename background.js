@@ -749,10 +749,9 @@ async function repairDirectTranslations(sources, translations, sl, engine, model
     const result = translationAssessment(sources[index], target, msg);
     const linguisticFailure = (result.reasons || []).some(reason =>
       reason === 'اصطلاح تحت‌اللفظی' ||
-      reason === 'ساختار جمله شکسته' ||
       reason === 'انگلیسی ترجمه‌نشده'
     );
-    if (result.hard || linguisticFailure || result.score >= 5) suspects.push(index);
+    if (result.hard || result.brokenGrammar || linguisticFailure || result.score >= 5) suspects.push(index);
   });
   if (!suspects.length) return translations;
 
@@ -3170,7 +3169,11 @@ async function writeCheckpoint(msg) {
   for (const update of msg.updates || []) {
     if (!Number.isInteger(update.i) || update.i < 0 || update.i >= msg.total || typeof update.fa !== 'string') continue;
     const previous = entry.rows[update.i];
-    if (!previous || update.at >= previous.at) entry.rows[update.i] = { fa: update.fa, reviewPending: !!update.reviewPending, at: update.at };
+    if (previous && update.at < previous.at) continue;
+    entry.rows[update.i] = { fa: update.fa, reviewPending: !!update.reviewPending, at: update.at };
+    // جملهٔ کامل فقط روی خط اولِ هر واحد می‌آید. بدون آن، بعد از رفرش فقط
+    // تکه‌های fa می‌ماند و زیرنویس و SRT خرد نمایش داده می‌شوند.
+    if (typeof update.unitFa === 'string' && update.unitFa) entry.rows[update.i].unitFa = update.unitFa;
   }
   if (msg.glossary) entry.glossary = msg.glossary;
   entry.t = Date.now();

@@ -40,8 +40,15 @@
         ? { thinking: s.geminiThinking } : {})
     };
   }
+  /**
+   * یوتیوب تعداد اعلان‌ها را جلوی عنوان می‌گذارد: «(3) My video - YouTube».
+   * این عدد ربطی به ویدیو ندارد و نباید کش را باطل کند یا به مدل برسد.
+   */
+  function stripNotificationCount(title) {
+    return String(title || '').replace(/^\s*\([\d۰-۹٠-٩]+\+?\)\s+/, '');
+  }
   async function fingerprint(videoId, trackId, cues, settings, title) {
-    const data = JSON.stringify([videoId, trackId, title, profile(settings), cues.map(c => [c.start, c.end, c.text])]);
+    const data = JSON.stringify([videoId, trackId, stripNotificationCount(title), profile(settings), cues.map(c => [c.start, c.end, c.text])]);
     const bytes = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
     return 'pfsCache:v3:' + Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
   }
@@ -220,7 +227,7 @@
     return pages;
   }
   const api = {
-    VERSION, parseGlossary, mergeGlossary, profile, fingerprint, TranslationQueue,
+    VERSION, parseGlossary, mergeGlossary, profile, stripNotificationCount, fingerprint, TranslationQueue,
     toSrt, srtTime, subtitlePages, semanticEntries, searchText, layoutPages, balanceTwoLines
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

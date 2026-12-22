@@ -68,17 +68,24 @@
   const B = '(?:^|\\s)';               // مرز آغاز کلمه
   const E = '(?=\\s|$|[.،؛!؟:])';      // مرز پایان کلمه
 
+  // certain: الگویی که در فارسیِ درست تقریباً دیده نمی‌شود و به‌تنهایی برای بازبینیِ
+  // خروجی مستقیم مدل کافی است. بقیه جملهٔ درست را هم می‌گیرند («به شما نشان
+  // می‌دهم»، «خیلی خیلی») و فقط امتیاز می‌دهند تا درخواست اضافه نفرستیم.
   const BROKEN_GRAMMAR = [
     // فعل صرف‌شده و بلافاصله مصدر: «نگه می‌دارد شکستن»
     {
       re: new RegExp(`(می${P}*|است|بود|شد)\\s+(شکستن|رفتن|آمدن|کردن|شدن|دادن|گرفتن|بودن|ساختن|دیدن)${E}`, 'u'),
       weight: 3,
+      // فقط فعلِ «می‌…»؛ وگرنه «قدیمی شدن» و «قرار بود رفتن ما» هم گرفته می‌شوند
+      certain: new RegExp(`(?<!${P})ن?می\\u200c${P}+\\s+(شکستن|رفتن|آمدن|کردن|شدن|دادن|گرفتن|بودن|ساختن|دیدن)${E}`, 'u'),
       label: 'مصدر بعد از فعل صرف‌شده'
     },
     // «را» بلافاصله پس از فعل صرف‌شده — مفعول بعد از فعل (ترتیب انگلیسی)
     {
       re: new RegExp(`می${P}+(د|ند|م|یم|ی|ید)\\s+را${E}`, 'u'),
       weight: 3,
+      // «چیزی که می‌گوید را باور دارم» و «میزبانی را» درست‌اند
+      certain: new RegExp(`^(?!.*${B}(?:که|هرچه|هرچی|آنچه|هرکه|هرکس)${E}).*(?<!${P})ن?می\\u200c${P}+(د|ند|م|یم|ی|ید)\\s+را${E}`, 'su'),
       label: 'مفعول بعد از فعل'
     },
     // ناسازگاری ضمیر: مخاطب «شما» ولی فعل اول‌شخص
@@ -128,7 +135,42 @@
     'REST', 'GRAPHQL', 'JS', 'TS', 'UI', 'UX'
   ]);
   const SOURCE_NEGATION = /\b(?:not|never|no|none|nothing|nobody|nowhere|neither|without|cannot|can't|won't|wouldn't|shouldn't|couldn't|mustn't|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|hasn't|haven't|hadn't)\b/i;
-  const PERSIAN_NEGATION = /(?:نمی|نمی‌|نشد|نشده|نکن|نکرد|ندار|نداشت|نخواهد|نباید|نیست|نبود|هرگز|هیچ|بدون|نه(?:\s|$)|نمی‌توان|نمی‌توان)/u;
+  /*
+   * عبارت‌هایی که در انگلیسی منفی‌اند ولی ترجمهٔ طبیعی‌شان مثبت است:
+   * «can't wait» = بی‌صبرانه منتظرم، «nothing but» = فقط.
+   */
+  const POSITIVE_IDIOMS = /\b(?:can't|cannot|can not) (?:wait (?:to|for|until)|help but)\b|\bnothing but\b|\bnot only\b/gi;
+
+  /*
+   * نفی در فارسی پیشوند «ن» روی خود فعل است، نه یک واژهٔ جدا: ندیدم، نرفت،
+   * دست نزن، نیامده. پس ریشهٔ فعل‌های پرکاربرد لازم است؛ هر واژه‌ای که با «ن»
+   * شروع شود منفی نیست (نگاه، نفر، نمونه).
+   */
+  const VERB_STEMS = [
+    'کرد', 'کن', 'شد', 'شو', 'ش', 'بود', 'باش', 'داشت', 'دار', 'داد', 'ده', 'دید', 'بین', 'رفت', 'رو',
+    'گفت', 'گو', 'گرفت', 'گیر', 'زد', 'زن', 'خورد', 'خور', 'خواست', 'خواه', 'خوا', 'خوابید', 'خواب',
+    'خواند', 'خوان', 'خرید', 'خر', 'دانست', 'دان', 'دون', 'توانست', 'توان', 'تونست', 'تون', 'بایست', 'باید', 'رسید', 'رس',
+    'ماند', 'مان', 'موند', 'مون', 'گذاشت', 'گذار', 'ذاشت', 'ذار', 'ساخت', 'ساز', 'شناخت', 'شناس',
+    'فهمید', 'فهم', 'پرسید', 'پرس', 'ترسید', 'ترس', 'کشید', 'کش', 'برد', 'بر', 'بست', 'بند',
+    'شکست', 'شکن', 'فروخت', 'فروش', 'فرستاد', 'فرست', 'نوشت', 'نویس', 'نشست', 'نشین', 'گذشت', 'گذر',
+    'گشت', 'گرد', 'باخت', 'باز', 'پذیرفت', 'پذیر', 'پرداخت', 'پرداز', 'چسبید', 'چسب', 'سوخت', 'سوز',
+    'شنید', 'شنو', 'مرد', 'میر', 'ریخت', 'ریز', 'پوشید', 'پوش', 'پیچید', 'پیچ', 'جنگید', 'جنگ', 'دوید', 'دو',
+    'یامد', 'یا', 'یومد', 'یاورد', 'یاور', 'یار', 'یفتاد', 'یفت', 'ینداخت', 'ینداز', 'یاموخت', 'یاموز', 'یستاد', 'یست', 'ایستاد', 'ایست'
+  ].sort((a, b) => b.length - a.length).join('|');
+  const VERB_ENDING = '(?:\\u200c?(?:ام|ای|است|ایم|اید|اند|م|ی|د|ه|ن|یم|ید|ین|ند|ش|شون|شان))';
+  // مرز آغاز لازم است: «خانه» به «نه» ختم می‌شود و «می‌نشیند» شامل «نشیند» است.
+  // ویرگول و علامت سؤال فارسی در همان بازهٔ یونیکدند ولی حرف نیستند.
+  const LETTER = '[\\u0620-\\u065F\\u066E-\\u06D3\\u06D5]';
+  const NOT_NEGATED = '(?!(?:نمون(?!د)|نشان|نشین|نشست|نوشت|نویس|نرخ|نزد|نبرد(?!م|ی|ه|ن))' + LETTER + '*)';
+  const PERSIAN_NEGATION = new RegExp(
+    '(?<!' + LETTER + '|\\u200c)' + NOT_NEGATED + '(?:' + [
+      'نمی',  // نمی‌رود، نمی رود
+      '(?:بر|در|باز|وا|فرو)?\\u200c?ن(?:' + VERB_STEMS + ')' + VERB_ENDING + '{0,3}(?!' + LETTER + ')',
+      '(?:نه|خیر)(?!' + LETTER + '|\\u200c)',
+      '(?:نیست|نبود)' + VERB_ENDING + '{0,2}(?!' + LETTER + ')',
+      'هرگز', 'هیچ', 'بدون', 'عدم', 'غیر', 'بی\\u200c',
+      'نا(?:راحت|راضی|ممکن|معلوم|درست|موفق|مشخص|توان|پذیر|امید)'
+    ].join('|') + ')', 'u');
   const ENGLISH_GLUE_WORDS = new Set([
     'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'to', 'of', 'and',
     'or', 'for', 'with', 'this', 'that', 'these', 'those', 'you', 'we', 'they',
@@ -145,10 +187,66 @@
       .match(/\d+(?:\.\d+)?/g) || [];
   }
 
+  const NUMBER_WORDS = new Map(Object.entries({
+    'صفر': 0, 'یک': 1, 'یه': 1, 'دو': 2, 'سه': 3, 'چهار': 4, 'چار': 4, 'پنج': 5, 'شش': 6, 'شیش': 6,
+    'هفت': 7, 'هشت': 8, 'نه': 9, 'ده': 10, 'یازده': 11, 'دوازده': 12, 'سیزده': 13, 'چهارده': 14,
+    'پانزده': 15, 'پونزده': 15, 'شانزده': 16, 'شونزده': 16, 'هفده': 17, 'هجده': 18, 'هیجده': 18, 'نوزده': 19,
+    'بیست': 20, 'سی': 30, 'چهل': 40, 'پنجاه': 50, 'شصت': 60, 'هفتاد': 70, 'هشتاد': 80, 'نود': 90,
+    'صد': 100, 'یکصد': 100, 'دویست': 200, 'سیصد': 300, 'چهارصد': 400, 'پانصد': 500, 'پونصد': 500,
+    'ششصد': 600, 'هفتصد': 700, 'هشتصد': 800, 'نهصد': 900, 'نیم': 0.5,
+    'اول': 1, 'اولین': 1, 'سوم': 3, 'سومین': 3
+  }));
+  const NUMBER_SCALES = new Map(Object.entries({
+    'هزار': 1e3, 'میلیون': 1e6, 'میلیارد': 1e9, 'تریلیون': 1e12
+  }));
+
+  /** مقدار یک واژهٔ عددی: «پنج»، «دوتا»، «چهارم»، «دومین»؛ وگرنه undefined. */
+  function numberWordValue(word) {
+    if (NUMBER_WORDS.has(word)) return NUMBER_WORDS.get(word);
+    const base = word.replace(/\u200c/g, '').replace(/(?:تایی|تا|مین|می|ام|م)$/, '');
+    return NUMBER_WORDS.get(base);
+  }
+
+  /**
+   * همهٔ عددهای متن فارسی، چه با رقم چه با حروف: «۲۰ هزار» هم ۲۰ است هم ۲۰۰۰۰
+   * و «بیست و پنج» هم ۲۵ است هم ۲۰ و ۵. زیرنویس خوب عدد کوچک را با حروف می‌نویسد
+   * و این حذف عدد نیست.
+   */
+  function persianNumberValues(text) {
+    const values = normalizedNumbers(text).map(Number);
+    const words = String(text || '')
+      .replace(/[۰-۹٠-٩]/g, d => String(d.charCodeAt(0) - (d >= '۰' ? 0x06f0 : 0x0660)))
+      .replace(/[٬,](?=\d{3}(?:\D|$))/g, '').replace(/٫/g, '.')
+      .match(/\d+(?:\.\d+)?|[\u0620-\u065F\u066E-\u06D3\u06D5\u200c]+/g) || [];
+    let total = 0, group = 0, parts = 0, joined = true;
+    const flush = () => {
+      if (parts > 1) values.push(total + group);
+      total = 0; group = 0; parts = 0; joined = true;
+    };
+    for (const word of words) {
+      if (word === 'و') { joined = true; continue; }
+      const scale = NUMBER_SCALES.get(word);
+      if (scale) {
+        if (parts > 1 && group) values.push(group);
+        if (parts && group) { total += group * scale; } else { flush(); total = scale; values.push(scale); }
+        group = 0; parts++; joined = false;
+        continue;
+      }
+      const digits = /^\d/.test(word);
+      const value = digits ? Number(word) : numberWordValue(word);
+      if (value === undefined) { flush(); continue; }
+      if (!joined) flush();
+      if (!digits) values.push(value);
+      group += value; parts++; joined = false;
+    }
+    flush();
+    return values;
+  }
+
   function missingNumbers(source, target) {
-    const remaining = normalizedNumbers(target);
+    const remaining = persianNumberValues(target);
     return normalizedNumbers(source).filter(number => {
-      const index = remaining.indexOf(number);
+      const index = remaining.indexOf(Number(number));
       if (index < 0) return true;
       remaining.splice(index, 1);
       return false;
@@ -168,7 +266,7 @@
    * @param {string} source متن مبدأ (انگلیسی)
    * @param {string} target متن مقصد (فارسی)
    * @param {number} [confidence] امتیاز مدل، اگر موجود باشد
-   * @returns {{score:number, reasons:string[], suspect:boolean}}
+   * @returns {{score:number, reasons:string[], suspect:boolean, hard:boolean, brokenGrammar:boolean}}
    *   score هرچه بیشتر، مشکوک‌تر. آستانهٔ پیشنهادی: ۳
    */
   function assess(source, target, confidence, options = {}) {
@@ -179,7 +277,7 @@
     let hard = false;
 
     if (!tgt.trim()) {
-      return { score: 99, reasons: ['ترجمهٔ خالی'], suspect: true, hard: true };
+      return { score: 99, reasons: ['ترجمهٔ خالی'], suspect: true, hard: true, brokenGrammar: false };
     }
 
     // --- ۱. اصطلاح تحت‌اللفظی
@@ -192,8 +290,10 @@
     }
 
     // --- ۲. دستور شکسته
+    let brokenGrammar = false;
     for (const pattern of BROKEN_GRAMMAR) {
       if (pattern.re.test(tgt)) {
+        if (pattern.certain && pattern.certain.test(tgt)) brokenGrammar = true;
         score += pattern.weight;
         reasons.push(pattern.label || 'ساختار جمله شکسته');
       }
@@ -225,7 +325,8 @@
       hard = true;
       reasons.push('عدد یا مقدار حذف/تغییر کرده');
     }
-    if (SOURCE_NEGATION.test(src) && !PERSIAN_NEGATION.test(tgt)) {
+    const negatable = src.replace(/’/g, "'").replace(POSITIVE_IDIOMS, ' ');
+    if (SOURCE_NEGATION.test(negatable) && !PERSIAN_NEGATION.test(tgt)) {
       score += 3;
       hard = true;
       reasons.push('نفی جمله حفظ نشده');
@@ -264,7 +365,7 @@
       reasons.push('اطمینان مدل پایین');
     }
 
-    return { score, reasons: [...new Set(reasons)], suspect: score >= 3, hard };
+    return { score, reasons: [...new Set(reasons)], suspect: score >= 3, hard, brokenGrammar };
   }
 
   const api = {
