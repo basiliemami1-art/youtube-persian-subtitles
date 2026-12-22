@@ -256,6 +256,7 @@
   function includesFolded(haystack, needle) {
     const fold = value => String(value || '').toLowerCase()
       .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک')
+      .replace(/[۰-۹٠-٩]/g, d => String(d.charCodeAt(0) - (d >= '۰' ? 0x06f0 : 0x0660)))
       .replace(/[\u200c\u200e\u200f]/g, ' ').replace(/\s+/g, ' ').trim();
     return fold(haystack).includes(fold(needle));
   }

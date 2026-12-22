@@ -1,16 +1,17 @@
 /* Synthetic browser environment for exercising the unmodified extension scripts. */
 'use strict';
 const realFetch=window.fetch.bind(window);
-let fixtureStore={},fixtureMessages=[],fixtureChanges=[],fixtureCalls=0,fixtureNoCC=false;
-const fixtureReady=realFetch('/fixture-store').then(r=>r.json()).then(data=>{fixtureStore=data;});
-const fixtureDefaults={engine:'local',bilingual:true,geminiApiKey:'fixture-only',dubEnabled:false};
+let fixtureStore={},fixtureMessages=[],fixtureChanges=[],fixtureSync=[],fixtureCalls=0,fixtureNoCC=false;
+const fixtureReady=realFetch('/fixture-store').then(r=>r.json()).then(data=>{fixtureStore=data;(fixtureStore.local||={}).geminiApiKey||='fixture-only';});
+const fixtureDefaults={engine:'local',bilingual:true,dubEnabled:false};
 function dispatch(message){return new Promise(resolve=>{
   for(const fn of fixtureMessages){let replied=false;const async=fn(message,{},value=>{replied=true;resolve(value);});if(async||replied)return;}
   resolve(null);
 });}
 function area(name){return {
   async get(keys){await fixtureReady;const data=fixtureStore[name]||{};if(keys===null)return {...data};if(typeof keys==='string')return {[keys]:data[keys]};if(Array.isArray(keys))return Object.fromEntries(keys.map(k=>[k,data[k]]));return {...keys,...(name==='sync'?fixtureDefaults:{}),...data};},
-  async set(patch){await fixtureReady;fixtureStore[name]||={};const changes={};for(const [key,value]of Object.entries(patch)){changes[key]={oldValue:fixtureStore[name][key],newValue:value};fixtureStore[name][key]=value;}await realFetch('/fixture-store',{method:'POST',body:JSON.stringify(fixtureStore)});fixtureChanges.forEach(fn=>fn(changes,name));},
+  async set(patch){await fixtureReady;fixtureStore[name]||={};const changes={};for(const [key,value]of Object.entries(patch)){changes[key]={oldValue:fixtureStore[name][key],newValue:value};fixtureStore[name][key]=value;}await realFetch('/fixture-store',{method:'POST',body:JSON.stringify(fixtureStore)});fixtureChanges.forEach(fn=>fn(changes,name));if(name==='sync')fixtureSync.forEach(fn=>fn(changes));},
+  onChanged:{addListener:fn=>fixtureSync.push(fn)},
   async remove(keys){for(const key of [keys].flat())delete fixtureStore[name]?.[key];await realFetch('/fixture-store',{method:'POST',body:JSON.stringify(fixtureStore)});}
 };}
 window.chrome={storage:{sync:area('sync'),local:area('local'),onChanged:{addListener:fn=>fixtureChanges.push(fn)}},runtime:{onMessage:{addListener:fn=>fixtureMessages.push(fn)},sendMessage:dispatch},tabs:{query:async()=>[{id:1,url:'https://www.youtube.com/watch?v=fixture'}],sendMessage:async(id,msg)=>dispatch(msg)}};

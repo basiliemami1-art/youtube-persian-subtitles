@@ -3,7 +3,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 let store={};
-const allowed=new Set(['background.js','content/content.js','content/segmenter.js','content/quality.js','content/workflow.js','content/transcript.js','content/overlay.css','popup/popup.html','popup/popup.js','popup/popup.css','tests/fixtures/browser.html','tests/fixtures/browser.js']);
+const allowed=new Set(['background.js','lib/text-utils.js','content/content.js','content/segmenter.js','content/quality.js','content/workflow.js','content/transcript.js','content/overlay.css','popup/popup.html','popup/popup.js','popup/popup.css','tests/fixtures/browser.html','tests/fixtures/browser.js']);
 http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   if(url.pathname==='/fixture-store') {

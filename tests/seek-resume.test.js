@@ -23,8 +23,9 @@ function setup(onTranslate, { engine = 'gemini', fastStart = false, count = 400 
     onTranslate
   });
   Object.assign(app.state.settings, {
-    engine, fastStart, geminiApiKey: 'test-key', routewayApiKey: 'sk-test'
+    engine, fastStart
   });
+  app.state.hasKey = { gemini: true, routeway: true };
   app.state.cues = Array.from({ length: count }, (_, i) => ({
     start: i * 5000, end: i * 5000 + 4500, text: 'Sentence ' + i + '.'
   }));

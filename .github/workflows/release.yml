@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify tag and extension versions match
+        shell: bash
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          manifest_version="$(node -p "require('./manifest.json').version")"
+
+          if [[ "$tag_version" != "$manifest_version" ]]; then
+            echo "Tag version ($tag_version) does not match manifest version ($manifest_version)."
+            exit 1
+          fi
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          find . -type f -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
+
+      - name: Run tests
+        run: node --test tests/*.test.js
+
+      - name: Build installable ZIP
+        shell: bash
+        run: |
+          package_dir="dist/youtube-persian-subtitles"
+          mkdir -p "$package_dir/.github"
+
+          cp manifest.json LICENSE README.md CHANGELOG.md background.js "$package_dir/"
+          cp -R icons content lib popup docs local-server "$package_dir/"
+          cp -R .github/assets "$package_dir/.github/"
+
+          (cd dist && zip -9 -q -r youtube-persian-subtitles.zip youtube-persian-subtitles)
+          (cd dist && sha256sum youtube-persian-subtitles.zip > youtube-persian-subtitles.zip.sha256)
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          download_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/youtube-persian-subtitles.zip"
+          notes="## دانلود مستقیم
+
+          | مرورگر | دانلود |
+          |---|---|
+          | Chrome / Edge / Brave | [دانلود فایل ZIP](${download_url}) |
+
+          پس از دانلود، فایل را از حالت فشرده خارج کنید و پوشهٔ \`youtube-persian-subtitles\` را از مسیر \`chrome://extensions\` با گزینهٔ **Load unpacked** انتخاب کنید.
+
+          برای بررسی سلامت فایل، checksum ضمیمه‌شده را با فایل ZIP مقایسه کنید."
+
+          gh release create "$GITHUB_REF_NAME" \
+            dist/youtube-persian-subtitles.zip \
+            dist/youtube-persian-subtitles.zip.sha256 \
+            --verify-tag \
+            --latest \
+            --title "زیرنویس فارسی یوتیوب ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --notes "$notes"

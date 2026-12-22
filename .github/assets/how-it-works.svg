@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="270" viewBox="0 0 1200 270" role="img" aria-labelledby="t d">
+  <title id="t">زیرنویس چطور ترجمه می‌شود</title>
+  <desc id="d">پنج مرحله: دریافت زیرنویس، بازسازی جمله، واژه‌نامهٔ ویدیو، ترجمه با هوش مصنوعی، درست‌نویسی و نمایش</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1022"/>
+      <stop offset="1" stop-color="#1b1640"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.03"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b95c9"/>
+    </marker>
+    <clipPath id="frame"><rect width="1200" height="270" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="270" fill="url(#bg)"/>
+
+    <g font-family="Vazirmatn, 'Segoe UI', Tahoma, Arial, sans-serif">
+      <!-- ۱ -->
+      <g transform="translate(980 40)">
+        <rect width="200" height="190" rx="18" fill="url(#cardBg)" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="24" width="152" height="4" rx="2" fill="#ff3b5c"/>
+        <circle cx="100" cy="56" r="26" fill="#ff3b5c" fill-opacity="0.18" stroke="#ff3b5c"/>
+        <text x="100" y="66" text-anchor="middle" fill="#ff8da2" font-size="26" font-weight="800">۱</text>
+        <text x="100" y="122" text-anchor="middle" direction="rtl" fill="#fff" font-size="18" font-weight="700">دریافت زیرنویس</text>
+        <text x="100" y="152" text-anchor="middle" direction="rtl" fill="#b4bce4" font-size="15">از خودِ پخش‌کنندهٔ یوتیوب</text>
+      </g>
+      <!-- ۲ -->
+      <g transform="translate(740 40)">
+        <rect width="200" height="190" rx="18" fill="url(#cardBg)" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="24" width="152" height="4" rx="2" fill="#f59e0b"/>
+        <circle cx="100" cy="56" r="26" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b"/>
+        <text x="100" y="66" text-anchor="middle" fill="#fcd27a" font-size="26" font-weight="800">۲</text>
+        <text x="100" y="122" text-anchor="middle" direction="rtl" fill="#fff" font-size="18" font-weight="700">بازسازی جمله</text>
+        <text x="100" y="152" text-anchor="middle" direction="rtl" fill="#b4bce4" font-size="15">تکه‌های کوتاه ← جملهٔ کامل</text>
+      </g>
+      <!-- ۳ -->
+      <g transform="translate(500 40)">
+        <rect width="200" height="190" rx="18" fill="url(#cardBg)" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="24" width="152" height="4" rx="2" fill="#a78bfa"/>
+        <circle cx="100" cy="56" r="26" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa"/>
+        <text x="100" y="66" text-anchor="middle" fill="#cdbdff" font-size="26" font-weight="800">۳</text>
+        <text x="100" y="122" text-anchor="middle" direction="rtl" fill="#fff" font-size="18" font-weight="700">واژه‌نامهٔ ویدیو</text>
+        <text x="100" y="152" text-anchor="middle" direction="rtl" fill="#b4bce4" font-size="15">موضوع، لحن و اصطلاحات</text>
+      </g>
+      <!-- ۴ -->
+      <g transform="translate(260 40)">
+        <rect width="200" height="190" rx="18" fill="url(#cardBg)" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="24" width="152" height="4" rx="2" fill="#60a5fa"/>
+        <circle cx="100" cy="56" r="26" fill="#60a5fa" fill-opacity="0.18" stroke="#60a5fa"/>
+        <text x="100" y="66" text-anchor="middle" fill="#a9cdfd" font-size="26" font-weight="800">۴</text>
+        <text x="100" y="122" text-anchor="middle" direction="rtl" fill="#fff" font-size="18" font-weight="700">ترجمه با هوش مصنوعی</text>
+        <text x="100" y="152" text-anchor="middle" direction="rtl" fill="#b4bce4" font-size="15">با زمینهٔ خط‌های قبل و بعد</text>
+      </g>
+      <!-- ۵ -->
+      <g transform="translate(20 40)">
+        <rect width="200" height="190" rx="18" fill="url(#cardBg)" stroke="#ffffff" stroke-opacity="0.12"/>
+        <rect x="24" width="152" height="4" rx="2" fill="#2dd4bf"/>
+        <circle cx="100" cy="56" r="26" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf"/>
+        <text x="100" y="66" text-anchor="middle" fill="#8af3e3" font-size="26" font-weight="800">۵</text>
+        <text x="100" y="122" text-anchor="middle" direction="rtl" fill="#fff" font-size="18" font-weight="700">درست‌نویسی و نمایش</text>
+        <text x="100" y="152" text-anchor="middle" direction="rtl" fill="#b4bce4" font-size="15">دو خط، هم‌گام با گفتار</text>
+      </g>
+    </g>
+
+    <!-- arrows (right → left, reading order) -->
+    <g stroke="#8b95c9" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow)">
+      <line x1="972" y1="135" x2="950" y2="135"/>
+      <line x1="732" y1="135" x2="710" y2="135"/>
+      <line x1="492" y1="135" x2="470" y2="135"/>
+      <line x1="252" y1="135" x2="230" y2="135"/>
+    </g>
+  </g>
+</svg>

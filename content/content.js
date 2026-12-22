@@ -48,13 +48,11 @@
     bilingual: false,
     translationStyle: 'auto',
     customGlossary: '',
+    // کلیدهای API اینجا نیستند: فقط background.js و پاپ‌آپ آن‌ها را می‌خوانند
     // hybrid | local | gemini | deepseek | openrouter | huggingface | aihubmix | bai | claude | auto | google | libre
     engine: 'gemini',
     libreUrl: 'https://libretranslate.com',
-    libreApiKey: '',
-    claudeApiKey: '', // کلید Anthropic برای ترجمه هوش مصنوعی (پولی، بالاترین کیفیت)
     claudeModel: 'claude-opus-4-8', // claude-opus-4-8 | claude-sonnet-5 | claude-haiku-4-5
-    geminiApiKey: '', // کلید Google Gemini (رایگان، یا پولی با اعتبار اشتراک Pro)
     // auto (همیشه جدیدترین مدل همه‌منظوره) یا شناسهٔ یک مدل مشخص مثل gemini-4-hydrogen
     geminiModel: 'auto',
     // در حالت خودکار، مدل تازه‌ای که افزونه هنوز نامش را نمی‌شناسد هم امتحان شود
@@ -65,23 +63,16 @@
     geminiFallback: true,
     // یک‌بار: کاربرانی که پیش‌فرض قدیمی (3.8 Flash) را داشتند به «خودکار» منتقل می‌شوند
     geminiModelMigratedAuto: false,
-    deepseekApiKey: '', // کلید DeepSeek (ارزان، باکیفیت)
     deepseekModel: 'deepseek-v4-flash', // deepseek-v4-flash | deepseek-v4-pro
-    openrouterApiKey: '', // توکن OpenRouter (دسترسی به مدل‌های همهٔ شرکت‌ها)
     openrouterModel: 'anthropic/claude-opus-5',
-    huggingfaceApiKey: '', // توکن Fine-grained با مجوز Inference Providers
     huggingfaceModel: '', // از فهرست زندهٔ /v1/models انتخاب می‌شود
-    aihubmixApiKey: '', // کلید AiHubMix (درگاه واحد به ۴۰۰+ مدل، سازگار OpenAI)
     aihubmixModel: 'claude-opus-5',
     // دو دامنهٔ رسمیِ معادل؛ اگر یکی در دسترس نبود دیگری انتخاب می‌شود
     aihubmixBaseUrl: 'https://api.inferera.com',
-    baiApiKey: '', // کلید B.AI (از chat.b.ai گرفته می‌شود، درخواست به api.b.ai)
     // عمداً خالی: فهرست مدل‌های B.AI از پیش معلوم نیست و کاربر آن را با
     // دکمهٔ «دریافت فهرست مدل‌ها» در پنل می‌گیرد.
     baiModel: '',
-    codecraftApiKey: '', // کلید CodeCraft (از codecraftapi.com/dashboard/api-keys)
     codecraftModel: 'claude-opus-4.8',
-    routewayApiKey: '', // کلید Routeway (از routeway.ai) — مدل‌های :free رایگان‌اند
     routewayModel: 'deepseek-v4-flash:free',
     /*
      * نمایش فوری: پیش از آنکه مدل زبانی جواب بدهد، کل زیرنویس با مترجم رایگان
@@ -114,11 +105,6 @@
     // سقف تندکردن کلیپ تا در بازهٔ خط جا شود؛ بیشتر از این نامفهوم می‌شود
     dubMaxRate: 1.6
   };
-  const SECRET_SETTING_KEYS = [
-    'libreApiKey', 'claudeApiKey', 'geminiApiKey', 'deepseekApiKey',
-    'openrouterApiKey', 'huggingfaceApiKey', 'aihubmixApiKey', 'baiApiKey',
-    'codecraftApiKey', 'routewayApiKey'
-  ];
 
   const LLM_ENGINES = [
     'gemini', 'claude', 'deepseek', 'openrouter', 'huggingface', 'aihubmix', 'bai',
@@ -209,29 +195,24 @@
    */
   const ROUTEWAY_BATCH_SIZE = 20;
 
-  /*
-   * نامِ فیلدِ کلید API و نامِ نمایشیِ هر موتور مدل‌زبانی، در یک جا.
-   * پیش‌تر همین نگاشت به‌صورت زنجیرهٔ if در سه نقطه تکرار می‌شد (بررسی کلید،
-   * بررسی کلیدِ موتور بازبین، و متنِ پیام خطا) و اضافه‌شدن هر موتور یعنی
-   * سه ویرایش هماهنگ. حالا یک منبع حقیقت دارند.
-   */
-  const LLM_ENGINE_INFO = {
-    gemini: { keyField: 'geminiApiKey', label: 'Gemini' },
-    claude: { keyField: 'claudeApiKey', label: 'Anthropic' },
-    deepseek: { keyField: 'deepseekApiKey', label: 'DeepSeek' },
-    openrouter: { keyField: 'openrouterApiKey', label: 'OpenRouter' },
-    huggingface: { keyField: 'huggingfaceApiKey', label: 'Hugging Face' },
-    aihubmix: { keyField: 'aihubmixApiKey', label: 'AiHubMix' },
-    bai: { keyField: 'baiApiKey', label: 'B.AI' },
-    codecraft: { keyField: 'codecraftApiKey', label: 'CodeCraft' },
-    routeway: { keyField: 'routewayApiKey', label: 'Routeway' }
+  /** نامِ نمایشیِ هر موتور مدل‌زبانی. */
+  const LLM_ENGINE_LABELS = {
+    gemini: 'Gemini',
+    claude: 'Anthropic',
+    deepseek: 'DeepSeek',
+    openrouter: 'OpenRouter',
+    huggingface: 'Hugging Face',
+    aihubmix: 'AiHubMix',
+    bai: 'B.AI',
+    codecraft: 'CodeCraft',
+    routeway: 'Routeway'
   };
 
   /**
    * موتوری که واقعاً به مدل زبانی درخواست می‌زند.
    * در حالت ترکیبی این موتورِ **بازبین** است، نه خودِ hybrid.
    * برای موتورهای ماشینی (google/libre/auto) و local خالص، مقدارِ برگشتی
-   * در LLM_ENGINE_INFO نیست و همین یعنی «کلیدی لازم نیست».
+   * در LLM_ENGINE_LABELS نیست و همین یعنی «کلیدی لازم نیست».
    */
   function activeLlmEngine() {
     const s = state.settings;
@@ -239,44 +220,38 @@
   }
 
   /*
-   * کلید و مدلِ همهٔ موتورهای مدل‌زبانی، برای پیوست‌شدن به پیام‌های سرویس‌ورکر.
+   * مدل و گزینه‌های همهٔ موتورهای مدل‌زبانی (بدون کلید)، برای پیوست‌شدن به پیام‌های سرویس‌ورکر.
    * سرویس‌ورکر تنظیمات را نمی‌خواند، پس هر درخواست باید آنچه لازم دارد را
    * همراه ببرد. یک تابع مشترک تضمین می‌کند مسیر «ترجمه» و مسیر «واژه‌نامه»
    * هرگز از هم جدا نیفتند — وگرنه ممکن بود موتوری فقط در یکی کار کند.
    */
-  function llmCredentials() {
+  function llmOptions() {
     const s = state.settings;
     return {
-      claudeApiKey: s.claudeApiKey,
       claudeModel: s.claudeModel,
-      geminiApiKey: s.geminiApiKey,
       geminiModel: s.geminiModel,
       geminiThinking: s.geminiThinking,
       geminiFallback: s.geminiFallback,
       geminiAutoNew: s.geminiAutoNew,
-      deepseekApiKey: s.deepseekApiKey,
       deepseekModel: s.deepseekModel,
-      openrouterApiKey: s.openrouterApiKey,
       openrouterModel: s.openrouterModel,
-      huggingfaceApiKey: s.huggingfaceApiKey,
       huggingfaceModel: s.huggingfaceModel,
-      aihubmixApiKey: s.aihubmixApiKey,
       aihubmixModel: s.aihubmixModel,
       aihubmixBaseUrl: s.aihubmixBaseUrl,
-      baiApiKey: s.baiApiKey,
       baiModel: s.baiModel,
-      codecraftApiKey: s.codecraftApiKey,
       codecraftModel: s.codecraftModel,
-      routewayApiKey: s.routewayApiKey,
       routewayModel: s.routewayModel
     };
   }
 
-  // آیا موتور فعلی برای کار کردن به کلید API نیاز دارد و کلید خالی است؟
+  /*
+   * آیا موتور فعلی کلید API لازم دارد و کلید خالی است؟ background فقط «هست یا نه»
+   * را می‌گوید. اگر جواب نداده باشد (hasKey=null)، خودِ ترجمه خطای کلید را برمی‌گرداند.
+   */
   function missingApiKey() {
-    const info = LLM_ENGINE_INFO[activeLlmEngine()];
-    if (!info) return false;
-    return !String(state.settings[info.keyField] || '').trim();
+    const engine = activeLlmEngine();
+    if (!(engine in LLM_ENGINE_LABELS) || !state.hasKey) return false;
+    return !state.hasKey[engine];
   }
 
   // ---------------------------------------------------------------- وضعیت
@@ -284,6 +259,7 @@
   const state = {
     generation: 0, // با هر اجرای جدید زیاد می‌شود؛ اجراهای قدیمی را باطل می‌کند
     settings: { ...DEFAULT_SETTINGS },
+    hasKey: null, // { gemini: true, … } از background؛ null یعنی هنوز نمی‌دانیم
     videoId: null,
     tracks: [], // ترک‌های زیرنویس ویدیوی فعلی
     selectedTrackId: 'auto', // انتخاب کاربر از پاپ‌آپ
@@ -726,7 +702,7 @@
         sample: sampled.join('\n'),
         videoTitle: videoTitle(),
         engine: glossaryEngine,
-        ...llmCredentials()
+        ...llmOptions()
       });
       if (gen !== state.generation) return;
       if (res && res.ok) {
@@ -814,9 +790,9 @@
       sourceLang: state.activeTrack?.languageCode || 'auto', targetLang: TARGET_LANG,
       videoTitle: videoTitle(),
       cacheScope: state.cacheId, engine: s.engine,
-      libreUrl: s.libreUrl, libreApiKey: s.libreApiKey,
+      libreUrl: s.libreUrl,
       localUrl: s.localUrl, repairEngine: s.repairEngine, confidenceGate: s.confidenceGate,
-      forceRefresh, ...llmCredentials()
+      forceRefresh, ...llmOptions()
     };
   }
 
@@ -1856,7 +1832,7 @@
       // متن از قبل فارسی است (ترک فارسی یا ترجمه داخلی یوتیوب) — ترجمه لازم نیست
       if (result.persian) {
         state.nativePersian = true;
-        result.cues.forEach((c) => (c.fa = c.text));
+        result.cues.forEach((c) => (c.fa = PfsText.normalizePersian(c.text)));
         setStatus('ready', `آماده — ${result.cues.length} خط`, 1);
         showToast('زیرنویس فارسی آماده شد ✓', 2500);
         return;
@@ -1875,8 +1851,7 @@
 
       // موتورهای مدل‌زبانی نیاز به کلید API دارند
       if (missingApiKey()) {
-        const info = LLM_ENGINE_INFO[activeLlmEngine()];
-        const where = (info && info.label) || 'هوش مصنوعی';
+        const where = LLM_ENGINE_LABELS[activeLlmEngine()] || 'هوش مصنوعی';
         setStatus(
           'error',
           `برای ترجمهٔ حرفه‌ای، کلید ${where} API را در پنل افزونه وارد کنید (یا موتور را به «گوگل رایگان» تغییر دهید).`
@@ -1922,50 +1897,41 @@
   async function loadSettings() {
     try {
       const stored = await chrome.storage.sync.get(DEFAULT_SETTINGS);
-      const localDefaults = { customGlossary: '', secretsMigratedLocal: false };
-      SECRET_SETTING_KEYS.forEach(key => { localDefaults[key] = ''; });
-      const local = await chrome.storage.local.get(localDefaults);
-      if (!local.secretsMigratedLocal) {
-        const migrated = {};
-        SECRET_SETTING_KEYS.forEach(key => {
-          if (!local[key] && stored[key]) migrated[key] = stored[key];
-        });
-        await chrome.storage.local.set({ ...migrated, secretsMigratedLocal: true });
-        await chrome.storage.sync.remove(SECRET_SETTING_KEYS);
-        Object.assign(local, migrated, { secretsMigratedLocal: true });
-      }
-      const localSecrets = {};
-      SECRET_SETTING_KEYS.forEach(key => { localSecrets[key] = local[key] || ''; });
-      state.settings = {
-        ...DEFAULT_SETTINGS, ...stored, ...localSecrets,
-        customGlossary: local.customGlossary
-      };
+      state.settings = { ...DEFAULT_SETTINGS, ...stored };
       migrateGeminiDefault(state.settings);
     } catch { /* با پیش‌فرض‌ها ادامه بده */ }
+    try {
+      applyLocalSettings(await sendRuntime({ type: 'LOCAL_SETTINGS' }, 10000));
+    } catch { /* واژه‌نامهٔ شخصی اختیاری است */ }
   }
 
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'sync' && area !== 'local') return;
-    if (area === 'local') {
-      changes = Object.fromEntries(Object.entries(changes).filter(([key]) =>
-        key === 'customGlossary' || SECRET_SETTING_KEYS.includes(key)
-      ));
-      if (!Object.keys(changes).length) return;
-    }
+  function applyLocalSettings(res) {
+    if (!res || !res.hasKey) return;
+    state.hasKey = res.hasKey;
+    state.settings.customGlossary = res.customGlossary || '';
+  }
+
+  /** کلید یا واژه‌نامه در پاپ‌آپ عوض شد؛ فقط اگر به موتور فعلی ربط دارد از نو اجرا کن. */
+  function onLocalSettingsChanged(msg) {
+    const glossaryChanged = (msg.customGlossary || '') !== state.settings.customGlossary;
+    applyLocalSettings(msg);
+    const engines = msg.engines || [];
+    if (glossaryChanged || engines.includes(activeLlmEngine())) run('settings-changed');
+  }
+
+  // فقط sync: رویداد کلی chrome.storage.onChanged تغییرات storage.local، یعنی مقدار
+  // کلیدها، را هم به این اسکریپت می‌داد. آن بخش با LOCAL_SETTINGS_CHANGED خبر داده می‌شود.
+  chrome.storage.sync.onChanged.addListener((changes) => {
     let needRerun = false;
     for (const [key, change] of Object.entries(changes)) {
       if (!(key in state.settings)) continue;
       const old = state.settings[key];
       state.settings[key] = change.newValue === undefined ? DEFAULT_SETTINGS[key] : change.newValue;
       if (
-        ['enabled', 'engine', 'libreUrl', 'libreApiKey', 'claudeApiKey', 'claudeModel',
-          'geminiApiKey', 'geminiModel', 'geminiThinking', 'geminiAutoNew', 'deepseekApiKey', 'deepseekModel',
-          'openrouterApiKey', 'openrouterModel', 'huggingfaceApiKey', 'huggingfaceModel',
-          'aihubmixApiKey', 'aihubmixModel',
-          'aihubmixBaseUrl', 'baiApiKey', 'baiModel',
-          'codecraftApiKey', 'codecraftModel', 'routewayApiKey', 'routewayModel',
-          'localUrl', 'repairEngine',
-          'confidenceGate', 'translationStyle', 'customGlossary'].includes(key) &&
+        ['enabled', 'engine', 'libreUrl', 'claudeModel', 'geminiModel', 'geminiThinking', 'geminiAutoNew',
+          'deepseekModel', 'openrouterModel', 'huggingfaceModel', 'aihubmixModel', 'aihubmixBaseUrl',
+          'baiModel', 'codecraftModel', 'routewayModel', 'localUrl', 'repairEngine',
+          'confidenceGate', 'translationStyle'].includes(key) &&
         old !== change.newValue
       ) {
         needRerun = true;
@@ -2023,6 +1989,9 @@
     } else if (msg.type === 'SET_TRACK') {
       state.selectedTrackId = msg.trackId || 'auto';
       run('track-changed');
+      sendResponse({ ok: true });
+    } else if (msg.type === 'LOCAL_SETTINGS_CHANGED') {
+      onLocalSettingsChanged(msg);
       sendResponse({ ok: true });
     } else if (msg.type === 'RETRY') {
       run('retry');

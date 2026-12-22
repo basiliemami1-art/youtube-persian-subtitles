@@ -20,6 +20,16 @@ const vm = require('node:vm');
 
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'background.js'), 'utf8');
 
+/** کلید فقط از storage خوانده می‌شود؛ کلیدِ پیام آزمایشی همان کلیدِ ذخیره‌شده فرض می‌شود. */
+function messageWithStoredKeys(sandbox, deliver) {
+  let stored = {};
+  sandbox.getApiKeys = async () => ({ ...stored });
+  return (msg) => {
+    stored = Object.fromEntries(Object.entries(msg).filter(([key]) => /ApiKey$/.test(key)));
+    return new Promise((resolve) => deliver(msg, resolve));
+  };
+}
+
 function load(respond) {
   const calls = [];
   let listener = null;
@@ -38,7 +48,7 @@ function load(respond) {
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(SOURCE, sandbox, { filename: 'background.js' });
-  const message = (msg) => new Promise((resolve) => listener(msg, {}, resolve));
+  const message = messageWithStoredKeys(sandbox, (msg, reply) => listener(msg, {}, reply));
   return { sandbox, calls, message };
 }
 
@@ -699,7 +709,7 @@ function loadWithStore(respond, store = {}) {
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(SOURCE, sandbox, { filename: 'background.js' });
-  const message = (msg) => new Promise((resolve) => listener(msg, {}, resolve));
+  const message = messageWithStoredKeys(sandbox, (msg, reply) => listener(msg, {}, reply));
   return { sandbox, calls, message, store };
 }
 

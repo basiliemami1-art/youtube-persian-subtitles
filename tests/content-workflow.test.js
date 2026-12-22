@@ -8,7 +8,7 @@ function setup(onTranslate) {
     createElement(){return {getContext(){return {measureText:t=>({width:t.length*10})};}};}};
   const s={document,window:{addEventListener(){}},location:{href:'https://www.youtube.com/watch?v=test'},
     PFSSegmenter:segmenter,PFSWorkflow:workflow,setTimeout:(fn,ms)=>setTimeout(fn,ms===800?0:ms),clearTimeout,setInterval(){},console,
-    chrome:{storage:{onChanged:{addListener(){}}},runtime:{onMessage:{addListener(){}},async sendMessage(msg){
+    chrome:{storage:{sync:{onChanged:{addListener(){}}}},runtime:{onMessage:{addListener(){}},async sendMessage(msg){
       if(msg.type==='TRANSLATE_BATCH'){requests.push(msg);return onTranslate(msg,s.hooks,requests.length);}
       if(msg.type==='CACHE_SAVE'){checkpoints.push(structuredClone(msg));return {ok:true};}
       return {ok:true};

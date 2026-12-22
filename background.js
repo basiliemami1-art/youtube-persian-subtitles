@@ -6,11 +6,17 @@
  * host_permissions محدودیت CORS صفحه را ندارد (برخلاف content script).
  *
  * موتورها:
- *   - google : endpoint رایگان و بدون کلید translate.googleapis.com (پیش‌فرض)
+ *   - مدل‌های زبانی: Gemini (پیش‌فرض)، Claude، DeepSeek، OpenRouter، Hugging Face،
+ *     AiHubMix، B.AI، CodeCraft و Routeway
+ *   - local / hybrid : سرور محلی، تنها یا همراه بازبینی با یک مدل زبانی
+ *   - google : endpoint رایگان و بدون کلید translate.googleapis.com
  *   - libre  : LibreTranslate (آدرس و کلید API از تنظیمات کاربر)
  *
  * کش: نگاشت LRU در حافظه بر اساس (موتور + زبان مبدأ + زبان مقصد + متن)
  * تا خط‌های تکراری دوباره ترجمه نشوند.
+ *
+ * کلیدهای API: فقط در chrome.storage.local و فقط همین سرویس‌ورکر (و پاپ‌آپ) آن‌ها را
+ * می‌خواند؛ content script که روی صفحهٔ یوتیوب اجرا می‌شود هیچ‌وقت کلید را نمی‌بیند.
  */
 'use strict';
 
@@ -19,7 +25,101 @@
 // استفاده می‌کنند تا مستقل و قابل‌اجرا بمانند.
 if (typeof importScripts === 'function') {
   try { importScripts('content/quality.js'); } catch { /* fallback پایین فعال است */ }
+  try { importScripts('lib/text-utils.js'); } catch { /* ترجمه بدون یکدست‌سازی ادامه می‌یابد */ }
 }
+
+/** یکدست‌سازی نگارش فارسیِ خروجی موتورها: «ي/ك» عربی، «مي رود»، «?» لاتین، ارقام. */
+function normalizePersian(text) {
+  return typeof text === 'string' && typeof PfsText !== 'undefined'
+    ? PfsText.normalizePersian(text) : text;
+}
+
+// ---------------------------------------------------------------- کلیدهای API
+
+const ENGINE_KEY_FIELDS = {
+  gemini: 'geminiApiKey', claude: 'claudeApiKey', deepseek: 'deepseekApiKey',
+  openrouter: 'openrouterApiKey', huggingface: 'huggingfaceApiKey', aihubmix: 'aihubmixApiKey',
+  bai: 'baiApiKey', codecraft: 'codecraftApiKey', routeway: 'routewayApiKey', libre: 'libreApiKey'
+};
+const API_KEY_FIELDS = Object.values(ENGINE_KEY_FIELDS);
+
+/*
+ * content script روی صفحهٔ یوتیوب اجرا می‌شود. با این سطح دسترسی، خودِ مرورگر
+ * جلوی خواندن storage.local (و رویداد تغییر آن) را در آنجا می‌گیرد؛ فقط به قولِ
+ * کد تکیه نمی‌کنیم.
+ */
+try {
+  chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => {});
+} catch { /* محیط تست */ }
+
+/** نسخه‌های قدیمی کلیدها را در storage.sync می‌گذاشتند که با حساب گوگل همگام می‌شود. */
+let keyMigration = null;
+function migrateKeysFromSync() {
+  if (!keyMigration) {
+    keyMigration = (async () => {
+      const old = await chrome.storage.sync.get(API_KEY_FIELDS);
+      const present = API_KEY_FIELDS.filter(field => typeof old[field] === 'string');
+      if (!present.length) return;
+      const local = await chrome.storage.local.get(present);
+      const moved = Object.fromEntries(present.filter(f => old[f] && !local[f]).map(f => [f, old[f]]));
+      if (Object.keys(moved).length) await chrome.storage.local.set(moved);
+      await chrome.storage.sync.remove(present);
+    })().catch(() => { keyMigration = null; /* دفعهٔ بعد دوباره امتحان می‌شود */ });
+  }
+  return keyMigration;
+}
+
+/** هر بار از storage خوانده می‌شود تا کلید تازهٔ پاپ‌آپ فوراً اثر کند. */
+async function getApiKeys() {
+  await migrateKeysFromSync();
+  const stored = await chrome.storage.local.get(API_KEY_FIELDS);
+  return Object.fromEntries(API_KEY_FIELDS.map(field =>
+    [field, typeof stored[field] === 'string' ? stored[field] : '']));
+}
+
+/** پیام content script بی‌کلید است؛ کلید فقط اینجا اضافه می‌شود و مقدارِ داخل پیام نادیده می‌ماند. */
+async function withApiKeys(msg) {
+  const full = Object.fromEntries(Object.entries(msg).filter(([field]) => !API_KEY_FIELDS.includes(field)));
+  // خطای storage نباید موتورهای بی‌کلید (گوگل، محلی) را از کار بیندازد
+  return Object.assign(full, await getApiKeys().catch(() => ({})));
+}
+
+/** آنچه content script از storage.local لازم دارد: واژه‌نامه، و «کلید هست یا نه». */
+async function contentLocalSettings() {
+  const keys = await getApiKeys();
+  const { customGlossary } = await chrome.storage.local.get('customGlossary');
+  return {
+    customGlossary: typeof customGlossary === 'string' ? customGlossary : '',
+    hasKey: Object.fromEntries(Object.entries(ENGINE_KEY_FIELDS).map(([engine, field]) =>
+      [engine, !!keys[field].trim()]))
+  };
+}
+
+/** تغییر کلید یا واژه‌نامه را، بدون مقدار کلید، به تب‌های یوتیوب خبر می‌دهد. */
+async function broadcastLocalChange(changes) {
+  const engines = Object.keys(ENGINE_KEY_FIELDS).filter(engine => ENGINE_KEY_FIELDS[engine] in changes);
+  if (!engines.length && !('customGlossary' in changes)) return;
+  const message = { type: 'LOCAL_SETTINGS_CHANGED', engines, ...(await contentLocalSettings()) };
+  const tabs = await chrome.tabs.query({ url: 'https://www.youtube.com/*' });
+  // تبی که پیش از نصب باز بوده گیرنده ندارد؛ خطایش مهم نیست
+  await Promise.allSettled(tabs.map(tab => chrome.tabs.sendMessage(tab.id, message)));
+}
+
+/** کش نسخه‌های ۱٫۰ و ۱٫۱ دیگر خوانده نمی‌شود و فقط جای ترجمه‌های تازه را می‌گیرد. */
+async function removeLegacyCache() {
+  const all = await chrome.storage.local.get(null);
+  const stale = Object.keys(all).filter(key =>
+    key === 'pfsCacheIndex' || (key.startsWith('pfsCache:') && !key.startsWith('pfsCache:v3:')));
+  if (stale.length) await chrome.storage.local.remove(stale);
+}
+
+chrome.storage?.onChanged?.addListener((changes, area) => {
+  if (area === 'local') broadcastLocalChange(changes).catch(() => {});
+});
+chrome.runtime.onInstalled?.addListener(() => {
+  migrateKeysFromSync();
+  removeLegacyCache().catch(() => {});
+});
 
 const GOOGLE_BATCH_URL = 'https://translate.googleapis.com/translate_a/t?client=dict-chrome-ex';
 const GOOGLE_SINGLE_URL = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t';
@@ -288,15 +388,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .catch(err => sendResponse({ ok: false, error: err.message }));
     return true;
   }
+  if (msg && msg.type === 'LOCAL_SETTINGS') {
+    contentLocalSettings()
+      .then((data) => sendResponse({ ok: true, ...data }))
+      .catch((err) => sendResponse({ ok: false, error: (err && err.message) || String(err) }));
+    return true;
+  }
   if (msg && msg.type === 'TRANSLATE_BATCH') {
-    handleTranslateBatch(msg)
-      .then((translations) => sendResponse({
-        ok: true,
-        translations,
-        reviewPending: translations.reviewPending || [],
-        reviewError: translations.reviewError || '',
-        fallbackNotice: geminiFallbackNotice(msg)
-      }))
+    withApiKeys(msg)
+      .then(async (full) => {
+        const translations = await handleTranslateBatch(full);
+        sendResponse({
+          ok: true,
+          translations,
+          reviewPending: translations.reviewPending || [],
+          reviewError: translations.reviewError || '',
+          fallbackNotice: geminiFallbackNotice(full)
+        });
+      })
       .catch((err) => sendResponse({
         ok: false,
         error: (err && err.message) || String(err),
@@ -307,7 +416,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true; // پاسخ ناهمگام
   }
   if (msg && msg.type === 'BUILD_GLOSSARY') {
-    handleBuildGlossary(msg)
+    withApiKeys(msg).then(handleBuildGlossary)
       .then((data) => sendResponse({ ok: true, ...data }))
       .catch((err) => sendResponse({ ok: false, error: (err && err.message) || String(err) }));
     return true; // پاسخ ناهمگام
@@ -561,7 +670,8 @@ async function translateBatchUnshared(msg) {
       const chunkMsg = engine === 'gemini' ? { ...msg,
         lineContext: geminiLineContext(texts, chunk, out)
       } : msg;
-      translated = await translateLLM(chunkTexts, sourceLang, engine, model, chunkMsg);
+      // پیش از کنترل کیفیت یکدست می‌شود، وگرنه «نمي‌دانم» با ي عربی نفی به حساب نمی‌آید
+      translated = (await translateLLM(chunkTexts, sourceLang, engine, model, chunkMsg)).map(normalizePersian);
       translated = await repairDirectTranslations(
         chunkTexts, translated, sourceLang, engine, model, chunkMsg
       );
@@ -571,6 +681,7 @@ async function translateBatchUnshared(msg) {
     } else {
       translated = await translateGoogle(chunkTexts, sourceLang, targetLang);
     }
+    if (!isLLM && targetLang === 'fa') translated = translated.map(normalizePersian);
 
     translated.forEach((tr, k) => {
       out[chunk[k]] = tr;
@@ -1028,18 +1139,35 @@ async function repairTranslations(sources, drafts, sl, engine, model, msg) {
     const slot = Number.isFinite(id) ? id - 1 : i;
     if (slot >= 0 && slot < out.length) out[slot] = item.text;
   });
-  return out;
+  return out.map(normalizePersian);
 }
 
 // ---------------------------------------------------------------- Google
 
 async function translateGoogle(texts, sl, tl) {
-  try {
-    return await googleBatch(texts, sl, tl);
-  } catch {
-    // مسیر جایگزین: endpoint تکی (کندتر ولی پایدارتر)
-    return await googleSingleAll(texts, sl, tl);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await googleBatch(texts, sl, tl);
+    } catch (err) {
+      // محدودیت نرخ: رفتن به endpoint تکی یعنی ده‌ها درخواستِ دیگر به سرویسی که
+      // همین الان گفته «آهسته‌تر». کمی صبر، و اگر باز هم نشد توقف.
+      if (!err.rateLimited) break;
+      const wait = err.retryAfterMs || RATE_LIMIT_BACKOFF_MS * 2 ** attempt;
+      if (attempt >= RATE_LIMIT_RETRIES || wait > GOOGLE_MAX_WAIT_MS) throw err;
+      await sleep(wait);
+    }
   }
+  // مسیر جایگزین: endpoint تکی (کندتر ولی پایدارتر)
+  return googleSingleAll(texts, sl, tl);
+}
+
+const GOOGLE_MAX_WAIT_MS = 10000;
+function googleHttpError(res) {
+  if (res.status !== 429) return new Error('سرویس ترجمه گوگل: HTTP ' + res.status);
+  const err = rateLimitError('محدودیت نرخ سرویس ترجمه گوگل (۴۲۹) — کمی بعد دوباره امتحان کنید');
+  const seconds = Number(res.headers && res.headers.get('retry-after'));
+  if (seconds > 0) err.retryAfterMs = seconds * 1000;
+  return err;
 }
 
 /**
@@ -1058,7 +1186,7 @@ async function googleBatch(texts, sl, tl) {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
     body
   });
-  if (!res.ok) throw new Error('سرویس ترجمه گوگل: HTTP ' + res.status);
+  if (!res.ok) throw googleHttpError(res);
   const data = await res.json();
 
   if (texts.length === 1) {
@@ -1082,11 +1210,14 @@ async function googleSingleAll(texts, sl, tl) {
   const out = new Array(texts.length);
   const CONCURRENCY = 4;
   let next = 0;
+  let failed = false;
 
   async function worker() {
-    while (next < texts.length) {
+    // با اولین خطا همه دست می‌کشند تا سیل درخواست به سرویسِ خراب نرود
+    while (!failed && next < texts.length) {
       const i = next++;
-      out[i] = await googleSingle(texts[i], sl, tl);
+      try { out[i] = await googleSingle(texts[i], sl, tl); }
+      catch (err) { failed = true; throw err; }
     }
   }
 
@@ -1101,7 +1232,7 @@ async function googleSingle(text, sl, tl) {
     `${GOOGLE_SINGLE_URL}&sl=${encodeURIComponent(sl)}` +
     `&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(text)}`;
   const res = await timedFetch(url);
-  if (!res.ok) throw new Error('سرویس ترجمه گوگل: HTTP ' + res.status);
+  if (!res.ok) throw googleHttpError(res);
   const data = await res.json();
   if (!Array.isArray(data) || !Array.isArray(data[0])) {
     throw new Error('پاسخ نامعتبر از سرویس ترجمه');

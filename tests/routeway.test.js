@@ -42,6 +42,8 @@ function load(respond) {
   vm.runInContext(SOURCE, sandbox, { filename: 'background.js' });
   // فاصلهٔ واقعی ۱۲٫۵ ثانیه است؛ برای تست کوتاهش می‌کنیم
   sandbox.routewayPace().intervalMs = 60;
+  // کلید فقط از storage خوانده می‌شود، نه از پیام
+  sandbox.getApiKeys = async () => ({ routewayApiKey: BASE.routewayApiKey });
   const message = (msg) => new Promise((resolve) => listener(msg, {}, resolve));
   return { sandbox, calls, message };
 }

@@ -122,7 +122,8 @@ function direct(answers) {
       return { ok: true, status: 200, headers: { get: () => null }, json: async () => body, text: async () => JSON.stringify(body) };
     },
     chrome: { runtime: { onMessage: { addListener(fn) { listener = fn; } } },
-      storage: { local: { get: async () => ({}), set: async () => {}, remove: async () => {} } } }
+      storage: { sync: { get: async () => ({}) },
+        local: { get: async () => ({ deepseekApiKey: 'test' }), set: async () => {}, remove: async () => {} } } }
   };
   vm.createContext(sandbox);
   sandbox.importScripts = file => vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), sandbox);
@@ -130,7 +131,7 @@ function direct(answers) {
   return {
     count: () => requests,
     translate: text => new Promise(resolve => listener({ type: 'TRANSLATE_BATCH', engine: 'deepseek',
-      deepseekApiKey: 'test', texts: [text], sourceLang: 'en', targetLang: 'fa' }, {}, resolve))
+      texts: [text], sourceLang: 'en', targetLang: 'fa' }, {}, resolve))
   };
 }
 

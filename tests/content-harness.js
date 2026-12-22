@@ -60,7 +60,7 @@ function loadContent({ expose = [], onTranslate, onMessage } = {}) {
     setInterval() {},
     console,
     chrome: {
-      storage: { onChanged: { addListener() {} } },
+      storage: { sync: { onChanged: { addListener() {} } } },
       runtime: {
         onMessage: { addListener() {} },
         async sendMessage(msg) {

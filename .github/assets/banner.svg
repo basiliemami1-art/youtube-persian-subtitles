@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
+  <title id="t">زیرنویس فارسی یوتیوب — YouTube Persian Subtitles</title>
+  <desc id="d">افزونهٔ کروم که زیرنویس یوتیوب را با هوش مصنوعی و زمینهٔ کامل ویدیو به فارسی ترجمه و هم‌گام با گفتار نمایش می‌دهد</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1022"/>
+      <stop offset="0.55" stop-color="#151a3a"/>
+      <stop offset="1" stop-color="#2a1236"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff3b5c" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ff3b5c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scene" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4a7a"/>
+      <stop offset="0.6" stop-color="#1f2a4d"/>
+      <stop offset="1" stop-color="#121833"/>
+    </linearGradient>
+    <linearGradient id="mount" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3766"/>
+      <stop offset="1" stop-color="#151c3a"/>
+    </linearGradient>
+    <linearGradient id="title" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9d2ff"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="card"><rect width="1200" height="440" rx="28"/></clipPath>
+    <clipPath id="screen"><rect x="70" y="70" width="520" height="292" rx="18"/></clipPath>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1200" height="440" fill="url(#bg)"/>
+    <rect width="1200" height="440" fill="url(#dots)"/>
+    <circle cx="300" cy="230" r="300" fill="url(#glowRed)"/>
+    <circle cx="1080" cy="40" r="260" fill="url(#glowTeal)"/>
+
+    <!-- video player mock -->
+    <g filter="url(#shadow)">
+      <rect x="70" y="70" width="520" height="292" rx="18" fill="#0d1226"/>
+    </g>
+    <g clip-path="url(#screen)">
+      <rect x="70" y="70" width="520" height="292" fill="url(#scene)"/>
+      <circle cx="400" cy="128" r="30" fill="#ffd38a" fill-opacity="0.8"/>
+      <path d="M70 300 L170 205 L245 262 L330 180 L430 268 L500 222 L590 290 L590 362 L70 362 Z" fill="url(#mount)"/>
+      <path d="M70 330 L200 268 L300 312 L410 258 L590 320 L590 362 L70 362 Z" fill="#0f1530" fill-opacity="0.9"/>
+      <!-- subtitle -->
+      <rect x="112" y="252" width="436" height="50" rx="10" fill="#0a0d1c" fill-opacity="0.72"/>
+      <text x="530" y="285" direction="rtl" text-anchor="start" fill="#ffffff"
+            font-family="Vazirmatn, 'Segoe UI', Tahoma, Arial, sans-serif" font-size="21" font-weight="700">حالا فایل را در Visual Studio Code باز کنید.</text>
+      <!-- controls -->
+      <rect x="70" y="330" width="520" height="32" fill="#000" fill-opacity="0.35"/>
+      <rect x="86" y="324" width="488" height="4" rx="2" fill="#ffffff" fill-opacity="0.25"/>
+      <rect x="86" y="324" width="212" height="4" rx="2" fill="#ff3b5c"/>
+      <circle cx="298" cy="326" r="7" fill="#ff3b5c"/>
+      <path d="M90 338 l12 7 -12 7 z" fill="#fff"/>
+      <rect x="114" y="339" width="5" height="12" rx="1" fill="#fff" fill-opacity="0.8"/>
+      <rect x="122" y="339" width="5" height="12" rx="1" fill="#fff" fill-opacity="0.8"/>
+      <rect x="508" y="337" width="30" height="16" rx="3" fill="#ffffff" fill-opacity="0.9"/>
+      <text x="523" y="349" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10" font-weight="700" fill="#0d1226">CC</text>
+      <rect x="548" y="337" width="26" height="16" rx="3" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="2"/>
+    </g>
+    <!-- language chip on the player -->
+    <g>
+      <rect x="92" y="90" width="112" height="34" rx="17" fill="#ff3b5c"/>
+      <text x="148" y="112" text-anchor="middle" fill="#fff" font-family="Verdana, Arial, sans-serif" font-size="14" font-weight="700">EN → FA</text>
+    </g>
+
+    <!-- title block (right side) -->
+    <text x="1130" y="150" direction="rtl" text-anchor="start" fill="url(#title)"
+          font-family="Vazirmatn, 'Segoe UI', Tahoma, Arial, sans-serif" font-size="46" font-weight="800">زیرنویس فارسی یوتیوب</text>
+    <text x="1130" y="196" text-anchor="end" fill="#9aa6d8"
+          font-family="'Segoe UI', Verdana, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="1">YouTube Persian Subtitles</text>
+    <text x="1130" y="250" direction="rtl" text-anchor="start" fill="#e6e9ff"
+          font-family="Vazirmatn, 'Segoe UI', Tahoma, Arial, sans-serif" font-size="22">ترجمهٔ هوشمند و زمینه‌محورِ زیرنویس با هوش مصنوعی،</text>
+    <text x="1130" y="284" direction="rtl" text-anchor="start" fill="#e6e9ff"
+          font-family="Vazirmatn, 'Segoe UI', Tahoma, Arial, sans-serif" font-size="22">درست‌نویس و هم‌گام با گفتارِ گوینده.</text>
+
+    <!-- engine chips -->
+    <g font-family="'Segoe UI', Verdana, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+      <rect x="1010" y="318" width="120" height="38" rx="19" fill="#2dd4bf" fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.6"/>
+      <text x="1070" y="342" fill="#7ff0df">Gemini</text>
+      <rect x="878" y="318" width="120" height="38" rx="19" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.6"/>
+      <text x="938" y="342" fill="#cbb8ff">Claude</text>
+      <rect x="746" y="318" width="120" height="38" rx="19" fill="#60a5fa" fill-opacity="0.16" stroke="#60a5fa" stroke-opacity="0.6"/>
+      <text x="806" y="342" fill="#a9cdfd">DeepSeek</text>
+      <rect x="642" y="318" width="92" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.35"/>
+      <text x="688" y="342" fill="#dfe3ff">+۳</text>
+    </g>
+  </g>
+</svg>
