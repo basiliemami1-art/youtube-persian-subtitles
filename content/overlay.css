@@ -12,7 +12,7 @@
   bottom: 58px; /* بالاتر از نوار کنترل، وقتی کنترل‌ها پیدا هستند */
   z-index: 60;
   pointer-events: none; /* مزاحم کلیک روی پخش‌کننده نشود */
-  text-align: right;
+  text-align: center;
   direction: rtl;
   /*
    * ظاهر/محوشدنِ نرمِ کل زیرنویس با opacity (نه display) تا میان خط‌ها و
@@ -33,17 +33,12 @@
 }
 
 .pfs-text {
-  display: inline-flex;
-  flex-wrap: nowrap; /* تک‌خطی: کل جمله در یک خط، بدون شکستن */
-  justify-content: flex-start; /* در RTL یعنی چینش از راست */
-  column-gap: 0.32em;
-  /*
-   * تک‌خطی و تمام‌عرض: جمله از لبهٔ راست تا هر جا لازم باشد (تا نزدیک لبهٔ چپ)
-   * امتداد می‌یابد. اگر بلندتر از عرضِ در دسترس شود، JS اندازهٔ فونت را کم می‌کند
-   * تا در همان یک خط جا شود (fitOneLine در content.js) — نه شکستن، نه بیرون‌زدن.
-   * فضای عمودی کمتری اشغال می‌شود چون همیشه یک خط است.
-   */
-  white-space: nowrap;
+  display: inline-block;
+  /* Long cues are paged at a constant readable font size. */
+  white-space: normal;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: center;
   /*
    * فونت: اول فونت‌های فارسیِ باکیفیت (اگر روی سیستم نصب باشند)، بعد
    * فونت‌های سیستمیِ خوش‌فرمِ فارسی. برای خط فارسی هرگز letter-spacing
@@ -152,4 +147,46 @@
 
 .pfs-toast.pfs-toast-visible {
   opacity: 1;
+}
+
+/* Fixed type size; phrase-aware line/page layout is measured in content.js. */
+.pfs-line { display: block; overflow-wrap: anywhere; }
+.pfs-original {
+  display: none; width: fit-content; max-width: 100%; margin: 5px auto 0;
+  box-sizing: border-box; padding: .25em .65em; border-radius: 6px;
+  font: 500 calc(var(--pfs-font-size, 22px) * .78)/1.4 'Segoe UI', Tahoma, sans-serif;
+  color: #e4edfa; background: rgba(8, 8, 14, .7); text-align: center;
+  text-shadow: 0 1px 3px #000; overflow-wrap: anywhere;
+}
+.pfs-bilingual .pfs-original { display: block; }
+.pfs-no-bg .pfs-original { background: none; }
+#movie_player.ytp-fullscreen .pfs-original { font-size: calc(var(--pfs-font-size, 22px) * 1.05); }
+
+/*
+ * دکمهٔ «متن ویدیو» نباید روی تصویر بماند.
+ *
+ * یوتیوب هنگام پنهان‌کردن کنترل‌هایش کلاس ytp-autohide را روی پخش‌کننده
+ * می‌گذارد؛ دکمه هم دقیقاً همان‌جا محو می‌شود. پس موقع تماشا از تصویر
+ * بیرون است و با تکان‌دادن ماوس (مثل خود کنترل‌های یوتیوب) برمی‌گردد.
+ *
+ * فقط خودِ دکمه هدف است، نه کل host — وگرنه اگر پنل باز باشد آن هم محو
+ * می‌شد. ::part به همین دلیل لازم است: دکمه داخل shadow root است.
+ */
+.pfs-transcript-host::part(launch) {
+  transition: opacity 0.18s ease;
+}
+
+#movie_player.ytp-autohide .pfs-transcript-host::part(launch) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * تعویض بی‌درنگ هنگام جابه‌جایی ویدیو. محو/ظاهرشدنِ نرم (۰٫۲۸ و ۰٫۳ ثانیه) بعد
+ * از عقب/جلو زدن فقط خطِ کهنه را روی تصویر جدید نگه می‌دارد. content.js این
+ * کلاس را هنگام seeking/seeked می‌گذارد و کمی بعد برمی‌دارد.
+ */
+.pfs-overlay.pfs-instant,
+.pfs-overlay.pfs-instant .pfs-word {
+  transition: none !important;
 }

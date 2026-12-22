@@ -61,39 +61,244 @@
       </label>
     </div>
 
+    <details class="feature-group" open>
+      <summary>نمایش و هماهنگی</summary>
+      <div class="row column"><label for="subtitleLines">تعداد خط فارسی</label><select id="subtitleLines"><option value="2">دو خط خوانا (پیشنهادی)</option><option value="1">یک خط با اندازهٔ ثابت</option></select><small>متن‌های بلند در چند بخشِ زمان‌بندی‌شده نمایش داده می‌شوند.</small></div>
+      <label class="row"><span>فارسی همراه متن اصلی</span><input type="checkbox" id="bilingualToggle" /></label>
+      <div class="row column"><label for="subtitleDelay">جلو/عقب بودن زیرنویس: <span id="subtitleDelayValue">۰</span> ثانیه</label><input type="range" id="subtitleDelay" min="-5000" max="5000" step="100" /><small>مثبت: نمایش دیرتر؛ منفی: نمایش زودتر. دوبله و SRT هم هماهنگ می‌شوند.</small><button type="button" id="resetDelay" class="test-btn">بازگشت به صفر</button></div>
+    </details>
+    <details class="feature-group">
+      <summary>کیفیت فارسی و اصطلاحات</summary>
+      <div class="row column"><label for="translationStyle">لحن ترجمه</label><select id="translationStyle"><option value="auto">متناسب با لحن ویدیو</option><option value="formal">رسمی و نوشتاری</option><option value="casual">محاوره‌ای و روان</option></select></div>
+      <div class="row column"><label for="customGlossary">واژه‌نامهٔ شخصی</label><textarea id="customGlossary" rows="5" maxlength="16000" placeholder="deployment = انتشار&#10;model = مدل" spellcheck="false" dir="auto"></textarea><small>هر خط: اصطلاح = معادل فارسی. معادل‌های شما بر واژه‌نامهٔ خودکار اولویت دارند. حداکثر ۸۰ اصطلاح؛ روی همین دستگاه ذخیره می‌شود.</small></div>
+      <button type="button" id="saveGlossary" class="test-btn">ذخیرهٔ واژه‌نامه</button>
+      <p id="glossaryResult" class="feature-note" role="status" aria-live="polite"></p>
+      <p id="qualityHint" class="feature-note">انتخاب لحن و واژه‌نامه با موتورهای هوش مصنوعی و حالت ترکیبی اعمال می‌شوند. انتخاب لحن مشخص در حالت ترکیبی، بازبینی همهٔ جمله‌ها را لازم می‌کند.</p>
+    </details>
+    <div class="feature-actions">
+      <button type="button" id="transcriptBtn" class="test-btn">متن و جست‌وجوی ویدیو</button>
+      <button type="button" id="retranslateBtn" class="test-btn">بازترجمهٔ جملهٔ فعلی</button>
+      <button type="button" id="exportBtn" class="test-btn">دریافت SRT آماده‌ها</button>
+    </div>
+    <p id="actionResult" class="feature-note" role="status" aria-live="polite"></p>
+
+    <!-- دوبلهٔ صوتی فارسی -->
+    <div class="row">
+      <label class="row-label" for="dubToggle">دوبلهٔ صوتی فارسی 🔊</label>
+      <label class="switch">
+        <input type="checkbox" id="dubToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div id="dubConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="dubVoiceSelect">صدا</label>
+        <select id="dubVoiceSelect">
+          <option value="">پیش‌فرض سرور</option>
+        </select>
+        <span class="claude-hint" id="dubVoiceHint">
+          برای دیدن فهرست صداها، سرور محلی باید در حال اجرا باشد.
+        </span>
+      </div>
+
+      <div class="row column">
+        <label class="row-label" for="dubSpeedRange">
+          سرعت گفتار: <span id="dubSpeedValue">۱٫۰</span>×
+        </label>
+        <input type="range" id="dubSpeedRange" min="0.7" max="1.5" step="0.05" />
+      </div>
+
+      <div class="row column">
+        <label class="row-label" for="dubDuckRange">
+          صدای اصلی هنگام دوبله: <span id="dubDuckValue">۱۵</span>٪
+        </label>
+        <input type="range" id="dubDuckRange" min="0" max="1" step="0.05" />
+        <span class="claude-hint">
+          صفر یعنی صدای اصلی هنگام حرف زدن فارسی کاملاً قطع شود.
+        </span>
+      </div>
+
+      <div class="row">
+        <button type="button" id="dubTestBtn" class="test-btn">تست صدا</button>
+        <span id="dubTestResult" class="claude-hint"></span>
+      </div>
+
+      <div class="row">
+        <span class="claude-hint">
+          دوبله مستقل از موتور ترجمه است و فقط به سرور محلی نیاز دارد: در پوشهٔ
+          <span dir="ltr">local-server</span> دستور
+          <span dir="ltr">pip install -r requirements.txt</span> و سپس
+          <span dir="ltr">python server.py</span> را اجرا کنید. هر صدا حدود ۶۳
+          مگابایت است و یک‌بار دانلود می‌شود.
+        </span>
+      </div>
+    </div>
+
+    <!-- نمایش فوری -->
+    <div class="row">
+      <label class="row-label" for="fastStartToggle">نمایش فوری زیرنویس</label>
+      <label class="switch">
+        <input type="checkbox" id="fastStartToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <p class="feature-note">
+      پیش‌نویس گوگل هم‌زمان با ترجمهٔ اصلی آماده و سپس با نتیجهٔ موتور انتخابی
+      جایگزین می‌شود. پیش‌نویس ممکن است ماشینی باشد؛ زمان شروع به اینترنت و
+      سرعت پاسخ سرویس بستگی دارد.
+    </p>
+
     <!-- موتور ترجمه -->
     <div class="row column">
       <label class="row-label" for="engineSelect">موتور ترجمه</label>
       <select id="engineSelect">
-        <option value="gemini">هوش مصنوعی رایگان (Gemini) — کیفیت حرفه‌ای ✦</option>
+        <option value="hybrid">ترکیبی — مدل محلی + بازبینی هوشمند ⚡ (بهترین)</option>
+        <option value="local">فقط محلی — رایگان، آفلاین، بدون سهمیه 🔒</option>
+        <option value="gemini">هوش مصنوعی Gemini (رایگان یا کلید پولی) — کیفیت حرفه‌ای ✦</option>
         <option value="deepseek">هوش مصنوعی DeepSeek — ارزان و باکیفیت</option>
         <option value="openrouter">OpenRouter — یک توکن، همهٔ مدل‌های حرفه‌ای ★</option>
+        <option value="huggingface">Hugging Face — مدل‌های متن‌باز با توکن HF</option>
+        <option value="aihubmix">AiHubMix — یک کلید، ۴۰۰+ مدل (دو دامنه) ★</option>
+        <option value="bai">B.AI — کلید از chat.b.ai ★</option>
+        <option value="codecraft">CodeCraft API — ۳۱ مدل، ارزان ★</option>
+        <option value="routeway">Routeway — مدل‌های رایگان (۵ درخواست در دقیقه) ★</option>
         <option value="claude">هوش مصنوعی Anthropic (پولی، بالاترین کیفیت)</option>
-        <option value="auto">خودکار — مترجم یوتیوب، سپس گوگل (رایگان، ماشینی)</option>
+        <option value="auto">خودکار — گوگل با حفظ متن اصلی (یوتیوب در صورت نیاز)</option>
         <option value="google">Google Translate (رایگان، ماشینی)</option>
         <option value="libre">LibreTranslate (سرور شخصی / کلید API)</option>
       </select>
     </div>
 
-    <!-- تنظیمات Gemini رایگان (فقط وقتی انتخاب شده) -->
+    <!-- تنظیمات موتور محلی / ترکیبی -->
+    <div id="localConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="localUrl">آدرس سرور محلی</label>
+        <input type="text" id="localUrl" dir="ltr"
+               placeholder="http://127.0.0.1:8765" spellcheck="false" />
+      </div>
+      <div class="row">
+        <button type="button" id="localTestBtn" class="test-btn">تست اتصال</button>
+        <span id="localTestResult" class="claude-hint"></span>
+      </div>
+
+      <!-- فقط در حالت ترکیبی -->
+      <div id="hybridOnly">
+        <p class="claude-hint">کلید API و مدل بازبین را در پنل پایین تنظیم کنید. ترجمهٔ اولیه روی همین دستگاه انجام می‌شود؛ فقط جمله‌های نیازمند بازبینی به سرویس انتخابی فرستاده می‌شوند. مدل محلی فقط انگلیسی به فارسی را پشتیبانی می‌کند.</p>
+        <div class="row column">
+          <label class="row-label" for="repairEngineSelect">موتور بازبینی خط‌های مشکوک</label>
+          <select id="repairEngineSelect">
+            <option value="gemini">Gemini — پیشنهادی</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="huggingface">Hugging Face</option>
+            <option value="aihubmix">AiHubMix</option>
+            <option value="bai">B.AI</option>
+            <option value="codecraft">CodeCraft API</option>
+            <option value="routeway">Routeway (رایگان)</option>
+            <option value="claude">Anthropic</option>
+          </select>
+        </div>
+        <div class="row column">
+          <label class="row-label" for="gateRange">
+            سخت‌گیری بازبینی: <span id="gateValue">-0.09</span>
+          </label>
+          <input type="range" id="gateRange" min="-0.30" max="-0.02" step="0.01" />
+          <span class="claude-hint">
+            هرچه به راست‌تر (نزدیک صفر)، خط‌های بیشتری برای بازبینی به مدل بزرگ
+            می‌روند: کیفیت بالاتر ولی مصرف سهمیهٔ بیشتر.
+          </span>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="claude-hint">
+          نیاز به سرور محلی دارد: در پوشهٔ <span dir="ltr">local-server</span> دستور
+          <span dir="ltr">pip install -r requirements.txt</span> و سپس
+          <span dir="ltr">python server.py</span> را اجرا کنید.
+          مدل حدود ۳۸۵ مگابایت است و فقط یک‌بار دانلود می‌شود.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات Gemini، کلید رایگان یا پولی (فقط وقتی انتخاب شده) -->
     <div id="geminiConfig" class="libre-config" hidden>
       <div class="row column">
-        <label class="row-label" for="geminiApiKey">کلید Gemini API (رایگان)</label>
+        <label class="row-label" for="geminiApiKey">کلید Gemini API (رایگان یا پولی)</label>
         <input type="password" id="geminiApiKey" dir="ltr" placeholder="AIza..." />
       </div>
       <div class="row column">
+        <button type="button" id="geminiKeyCheckBtn" class="test-btn">بررسی نوع کلید (رایگان یا پولی)</button>
+        <span id="geminiKeyCheckResult" class="claude-hint"></span>
+      </div>
+      <div class="row column">
         <label class="row-label" for="geminiModel">مدل</label>
+        <!-- گزینه‌ها را popup.js از فهرست خودِ API می‌سازد -->
         <select id="geminiModel">
-          <option value="gemini-3.6-flash">Gemini 3.6 Flash — جدیدترین، بهترین کیفیت (پیشنهادی)</option>
-          <option value="gemini-2.5-flash">Gemini 2.5 Flash — نسل قبل</option>
-          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite — سبک‌ترین، سقف رایگان بالا</option>
+          <option value="auto">خودکار — همیشه جدیدترین مدل (پیشنهادی)</option>
         </select>
+        <button type="button" id="geminiModelsBtn" class="test-btn">به‌روزرسانی فهرست مدل‌ها</button>
+        <span id="geminiModelsResult" class="claude-hint" dir="auto"></span>
+      </div>
+      <div class="row">
+        <label class="row-label" for="geminiAutoNew">در حالت خودکار، مدل تازه‌ای با نام ناشناخته را هم امتحان کن</label>
+        <label class="switch">
+          <input type="checkbox" id="geminiAutoNew" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          «خودکار» جدیدترین مدل سریع و همه‌منظوره را به کار می‌برد (الان Gemini 4 Hydrogen)
+          و فهرست مدل‌ها را هر ۱۲ ساعت از گوگل می‌گیرد. اگر مدل تازه جواب ندهد، ترجمه
+          با مدل قبلی ادامه پیدا می‌کند. مدل‌های سنگین و گران (Carbon، Argon، Pro)
+          هرگز خودکار انتخاب نمی‌شوند. با کلید پولی، مدلِ تازهٔ ناشناخته ممکن است
+          گران‌تر باشد؛ اگر نمی‌خواهید، کلید بالا را خاموش کنید.
+        </span>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="geminiThinking">کیفیت در برابر مصرف سهمیه</label>
+        <select id="geminiThinking">
+          <option value="low">اقتصادی — «تفکر» کم، مصرف کمتر (پیشنهادی برای کلید رایگان)</option>
+          <option value="medium">دقیق‌تر — اصطلاحات و لحن بهتر، مصرف بیشتر</option>
+          <option value="high">حداکثر کیفیت — کندتر و پرمصرف‌تر (پیشنهادی برای کلید پولی)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="row-label" for="geminiFallback">اگر مدل در دسترس نبود یا سهمیه‌اش تمام شد، با مدل بعدی ادامه بده</label>
+        <label class="switch">
+          <input type="checkbox" id="geminiFallback" />
+          <span class="slider"></span>
+        </label>
       </div>
       <div class="row">
         <span class="claude-hint">
           کلید رایگان (بدون کارت بانکی) از <span dir="ltr">aistudio.google.com/apikey</span> بگیرید.
           کیفیت مثل مترجم انسانی و بسیار بهتر از گوگل ترنسلیت.
+          <br />سهمیهٔ رایگان برای هر مدل جداست و نیمه‌شب به وقت اقیانوس آرام
+          (حدود ۱۰:۳۰ تا ۱۱:۳۰ صبح به وقت تهران) صفر می‌شود. سقف‌های حسابتان را در
+          <span dir="ltr">aistudio.google.com/rate-limit</span> ببینید.
         </span>
+      </div>
+      <div class="row column">
+      <details class="gemini-paid-help" id="geminiPaidHelp">
+        <summary>اشتراک Google AI Pro دارم؛ کلیدم چرا رایگان است؟</summary>
+        <span class="claude-hint">
+          اشتراک Pro فقط برنامهٔ Gemini را ارتقا می‌دهد، نه کلید API را. ولی ماهی
+          ۱۰ دلار اعتبار Google Cloud همراهش است که خرج API می‌شود:
+          <br />۱. در <span dir="ltr">developers.google.com/program/my-benefits</span> با همان حساب
+          «فعال‌سازی مزایا» را بزنید و یک پروژهٔ Cloud برای اعتبار انتخاب کنید.
+          <br />۲. در <span dir="ltr">aistudio.google.com/apikey</span> روی همان پروژه
+          «Set up billing» را بزنید. اگر طرح Prepay به شما داده شد، گوگل اول حداقل ۵ دلار
+          پیش‌پرداخت می‌خواهد و بعد از آن اعتبار ماهانه پیش از پیش‌پرداخت خرج می‌شود.
+          <br />۳. یک کلید تازه در همان پروژه بسازید (کلیدهای قدیمی‌تر از
+          وصل‌شدن صورتحساب گاهی رایگان می‌مانند) و این‌جا «بررسی نوع کلید» را بزنید.
+          <br />اعتبار ماهانه به ماه بعد منتقل نمی‌شود. تخمین تقریبی: ۱۰ دلار با
+          Gemini 4 Hydrogen روی «حداکثر کیفیت» حدود ۱۰ ساعت ویدیو و روی «اقتصادی» بیشتر؛
+          Carbon و Argon از دسامبر ۲۰۲۶ حدود سه برابر Hydrogen هزینه دارند.
+          مصرف واقعی را در <span dir="ltr">aistudio.google.com/usage</span> ببینید.
+        </span>
+      </details>
       </div>
     </div>
 
@@ -104,25 +309,211 @@
         <input type="password" id="openrouterApiKey" dir="ltr" placeholder="sk-or-v1-..." />
       </div>
       <div class="row column">
-        <label class="row-label" for="openrouterModel">مدل (از فهرست انتخاب یا دستی وارد کنید)</label>
-        <input type="text" id="openrouterModel" dir="ltr" list="orModelList"
+        <label class="row-label" for="openrouterModelSelect">فهرست مدل‌های پیشنهادی</label>
+        <select id="openrouterModelSelect" dir="ltr">
+          <option value="">— یکی را انتخاب کنید —</option>
+          <option value="google/gemini-3.7-flash">google/gemini-3.7-flash — سریع و ارزان</option>
+          <option value="anthropic/claude-opus-5">anthropic/claude-opus-5 — بهترین کیفیت</option>
+          <option value="anthropic/claude-sonnet-5">anthropic/claude-sonnet-5 — متعادل</option>
+          <option value="anthropic/claude-fable-5">anthropic/claude-fable-5 — قوی‌ترین</option>
+          <option value="google/gemini-3.6-flash">google/gemini-3.6-flash — نسل قبل</option>
+          <option value="openai/gpt-5.6-luna">openai/gpt-5.6-luna — ارزان</option>
+          <option value="x-ai/grok-4.6">x-ai/grok-4.6 — جایگزین</option>
+          <option value="deepseek/deepseek-v4-flash">deepseek/deepseek-v4-flash — ارزان‌ترین</option>
+        </select>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="openrouterModel">مدل انتخاب‌شده</label>
+        <input type="text" id="openrouterModel" dir="ltr"
                placeholder="anthropic/claude-opus-5" spellcheck="false" />
-        <datalist id="orModelList">
-          <option value="anthropic/claude-opus-5">بهترین کیفیت ترجمه</option>
-          <option value="anthropic/claude-fable-5">قوی‌ترین مدل</option>
-          <option value="anthropic/claude-sonnet-5">متعادل</option>
-          <option value="google/gemini-3.7-flash">ارزان و بسیار خوب</option>
-          <option value="google/gemini-3.6-flash">نسل قبل</option>
-          <option value="openai/gpt-5.6-luna">ارزان</option>
-          <option value="x-ai/grok-4.6">جایگزین</option>
-          <option value="deepseek/deepseek-v4-flash">ارزان‌ترین</option>
-        </datalist>
       </div>
       <div class="row">
         <span class="claude-hint">
           توکن از <span dir="ltr">openrouter.ai/keys</span> گرفته می‌شود. با یک توکن به مدل‌های
           همهٔ شرکت‌ها دسترسی دارید؛ برای ترجمهٔ بسیار تمیز، مدل
           <span dir="ltr">anthropic/claude-opus-5</span> پیشنهاد می‌شود.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات Hugging Face Inference Providers -->
+    <div id="huggingfaceConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="huggingfaceApiKey">توکن Hugging Face</label>
+        <input type="password" id="huggingfaceApiKey" dir="ltr" placeholder="hf_..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="huggingfaceModelSelect">فهرست مدل‌های قابل اجرا</label>
+        <select id="huggingfaceModelSelect" dir="ltr">
+          <option value="">— اول فهرست را دریافت کنید —</option>
+        </select>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="huggingfaceModel">مدل انتخاب‌شده</label>
+        <input type="text" id="huggingfaceModel" dir="ltr"
+               placeholder="مثلاً Qwen/Qwen2.5-7B-Instruct-1M" spellcheck="false" />
+      </div>
+      <div class="row">
+        <button type="button" id="huggingfaceModelsBtn" class="test-btn">دریافت فهرست مدل‌ها</button>
+        <span id="huggingfaceModelsResult" class="claude-hint"></span>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          توکن باید از نوع Fine-grained و دارای مجوز
+          <span dir="ltr">Make calls to Inference Providers</span> باشد.
+          درخواست‌ها به <span dir="ltr">router.huggingface.co</span> می‌روند.
+          اعتبار رایگان ماهانه محدود است؛ ترجمهٔ ویدیوی بلند ممکن است آن را مصرف کند.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات AiHubMix (فقط وقتی انتخاب شده) -->
+    <div id="aihubmixConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="aihubmixApiKey">کلید AiHubMix API</label>
+        <input type="password" id="aihubmixApiKey" dir="ltr" placeholder="sk-..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="aihubmixBaseUrl">دامنهٔ سرویس</label>
+        <select id="aihubmixBaseUrl" dir="ltr">
+          <option value="https://api.inferera.com">api.inferera.com (پیشنهادی)</option>
+          <option value="https://aihubmix.com">aihubmix.com (دامنهٔ جایگزین)</option>
+        </select>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="aihubmixModelSelect">فهرست مدل‌های پیشنهادی</label>
+        <select id="aihubmixModelSelect" dir="ltr">
+          <option value="">— یکی را انتخاب کنید —</option>
+          <option value="gemini-3.7-flash">gemini-3.7-flash — سریع، ارزان، پیشنهادی برای زیرنویس</option>
+          <option value="claude-opus-5">claude-opus-5 — بهترین کیفیت (کندتر)</option>
+          <option value="claude-sonnet-5">claude-sonnet-5 — متعادل</option>
+          <option value="claude-fable-5">claude-fable-5 — قوی‌ترین</option>
+          <option value="gpt-5.6-luna">gpt-5.6-luna — ارزان</option>
+          <option value="grok-4.6">grok-4.6 — جایگزین</option>
+          <option value="deepseek-v4-flash">deepseek-v4-flash — ارزان‌ترین</option>
+          <option value="gemini-3.7-flash-free">gemini-3.7-flash-free — رایگان، ولی سقف ۱۰ بار ⚠</option>
+        </select>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="aihubmixModel">مدل انتخاب‌شده</label>
+        <input type="text" id="aihubmixModel" dir="ltr"
+               placeholder="claude-opus-5" spellcheck="false" />
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          کلید از <span dir="ltr">aihubmix.com/token</span> گرفته می‌شود. با یک کلید به
+          مدل‌های همهٔ شرکت‌ها دسترسی دارید. نام مدل <b>بدون</b> پیشوند شرکت نوشته
+          می‌شود (<span dir="ltr">claude-opus-5</span> نه
+          <span dir="ltr">anthropic/claude-opus-5</span>).
+          هر دو دامنه یک سرویس‌اند و با همین کلید کار می‌کنند؛ اگر یکی باز نشد،
+          دیگری را انتخاب کنید.
+          <br /><b>⚠ مدل‌های با پسوند</b> <span dir="ltr">-free</span>:
+          AiHubMix برای حسابی که هرگز شارژ نشده فقط ۱۰ بار اجازه می‌دهد و بعد
+          به‌جای ترجمه پیام سهمیه برمی‌گرداند. برای استفادهٔ مداوم یا حساب را
+          شارژ کنید یا مدل بدون <span dir="ltr">-free</span> انتخاب کنید.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات B.AI (فقط وقتی انتخاب شده) -->
+    <div id="baiConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="baiApiKey">کلید B.AI</label>
+        <input type="password" id="baiApiKey" dir="ltr" placeholder="sk-..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="baiModelSelect">فهرست مدل‌های حساب شما</label>
+        <select id="baiModelSelect" dir="ltr">
+          <option value="">— اول فهرست را دریافت کنید —</option>
+        </select>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="baiModel">مدل انتخاب‌شده</label>
+        <input type="text" id="baiModel" dir="ltr"
+               placeholder="یا نام مدل را دستی بنویسید" spellcheck="false" />
+      </div>
+      <div class="row">
+        <button type="button" id="baiModelsBtn" class="test-btn">دریافت فهرست مدل‌ها</button>
+        <span id="baiModelsResult" class="claude-hint"></span>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          کلید را از <span dir="ltr">chat.b.ai</span> بگیرید و اینجا بگذارید،
+          سپس دکمهٔ بالا را بزنید تا مدل‌های در دسترسِ حسابتان خوانده شود.
+          سرویس فقط مدل‌هایی را برمی‌گرداند که کلید شما به آن‌ها دسترسی دارد؛
+          اگر مدلی را می‌شناسید که در فهرست نیست، نامش را در کادر «مدل
+          انتخاب‌شده» دستی بنویسید.
+          درخواست‌های ترجمه به <span dir="ltr">api.b.ai</span> می‌رود
+          (دامنهٔ API با دامنهٔ سایت فرق دارد؛ این عادی است).
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات CodeCraft API (فقط وقتی انتخاب شده) -->
+    <div id="codecraftConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="codecraftApiKey">کلید CodeCraft</label>
+        <input type="password" id="codecraftApiKey" dir="ltr" placeholder="cc_..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="codecraftModelSelect">فهرست مدل‌های حساب شما</label>
+        <select id="codecraftModelSelect" dir="ltr">
+          <option value="">— اول فهرست را دریافت کنید —</option>
+        </select>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="codecraftModel">مدل انتخاب‌شده</label>
+        <input type="text" id="codecraftModel" dir="ltr"
+               placeholder="claude-opus-4.8" spellcheck="false" />
+      </div>
+      <div class="row">
+        <button type="button" id="codecraftModelsBtn" class="test-btn">دریافت فهرست مدل‌ها</button>
+        <span id="codecraftModelsResult" class="claude-hint"></span>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          کلید را از <span dir="ltr">codecraftapi.com/dashboard/api-keys</span>
+          بسازید (با پیشوند <span dir="ltr">cc_</span>) و اینجا بگذارید، سپس
+          دکمهٔ بالا را بزنید تا مدل‌های حسابتان خوانده شود.
+          API کاملاً سازگار OpenAI است و درخواست‌ها به
+          <span dir="ltr">codecraftapi.com/v1</span> می‌رود.
+          اگر پیام «صفحهٔ HTML برگرداند» دیدید، یعنی لایهٔ ضدربات سرویس جلوی
+          درخواست را گرفته — نه اینکه کلید یا مدل اشکال داشته باشد.
+        </span>
+      </div>
+    </div>
+
+    <!-- تنظیمات Routeway (فقط وقتی انتخاب شده) -->
+    <div id="routewayConfig" class="libre-config" hidden>
+      <div class="row column">
+        <label class="row-label" for="routewayApiKey">کلید Routeway</label>
+        <input type="password" id="routewayApiKey" dir="ltr" placeholder="sk-..." />
+      </div>
+      <div class="row column">
+        <label class="row-label" for="routewayModelSelect">مدل‌های رایگان</label>
+        <select id="routewayModelSelect" dir="ltr">
+          <option value="">— یکی را انتخاب کنید —</option>
+          <option value="deepseek-v4-flash:free">deepseek-v4-flash:free — پیشنهادی برای ترجمه</option>
+          <option value="minimax-m2.7:free">minimax-m2.7:free</option>
+          <option value="muse-glimmer-30b:free">muse-glimmer-30b:free</option>
+        </select>
+      </div>
+      <div class="row column">
+        <label class="row-label" for="routewayModel">مدل انتخاب‌شده</label>
+        <input type="text" id="routewayModel" dir="ltr"
+               placeholder="deepseek-v4-flash:free" spellcheck="false" />
+      </div>
+      <div class="row">
+        <button type="button" id="routewayModelsBtn" class="test-btn">به‌روزرسانی فهرست مدل‌ها</button>
+        <span id="routewayModelsResult" class="claude-hint"></span>
+      </div>
+      <div class="row">
+        <span class="claude-hint">
+          کلید را از <span dir="ltr">routeway.ai</span> بسازید و خودتان اینجا پیست کنید.
+          مدل‌های رایگان سقف دارند: <b>۵ درخواست در دقیقه و ۲۰۰ در روز</b>.
+          برای همین درخواست‌ها با فاصلهٔ حدود ۱۲ ثانیه و هر بار با ۲۰ جمله فرستاده
+          می‌شوند؛ ترجمهٔ یک ویدیو کندتر از موتورهای دیگر پیش می‌رود ولی به سقف نمی‌خورد.
+          برای مصرف کمتر، حالت «ترکیبی» با بازبینی Routeway فقط جمله‌های مشکوک را می‌فرستد.
         </span>
       </div>
     </div>
@@ -181,13 +572,14 @@
       </div>
     </div>
 
-    <button id="retryBtn" class="retry-btn">تلاش دوباره</button>
+    <button id="retryBtn" class="retry-btn">ادامهٔ ترجمه / تلاش دوباره</button>
   </main>
 
   <footer class="footer">
     <span id="footerHint">فقط ویدیوهای دارای زیرنویس (CC) پشتیبانی می‌شوند</span>
   </footer>
 
+  <script src="../content/workflow.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

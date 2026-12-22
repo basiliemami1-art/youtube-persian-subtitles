@@ -1,0 +1,2062 @@
+TAP version 13
+# Subtest: دامنهٔ پیش‌فرض api.inferera.com با مسیر /v1/chat/completions است
+ok 1 - دامنهٔ پیش‌فرض api.inferera.com با مسیر /v1/chat/completions است
+  ---
+  duration_ms: 6.1575
+  type: 'test'
+  ...
+# Subtest: دامنهٔ جایگزین aihubmix.com هم پذیرفته می‌شود
+ok 2 - دامنهٔ جایگزین aihubmix.com هم پذیرفته می‌شود
+  ---
+  duration_ms: 1.2005
+  type: 'test'
+  ...
+# Subtest: اسلشِ انتهایی دامنه باعث مسیر دوتایی نمی‌شود
+ok 3 - اسلشِ انتهایی دامنه باعث مسیر دوتایی نمی‌شود
+  ---
+  duration_ms: 0.874
+  type: 'test'
+  ...
+# Subtest: دامنهٔ ناشناخته به پیش‌فرض برمی‌گردد (خارج از host_permissions نرویم)
+ok 4 - دامنهٔ ناشناخته به پیش‌فرض برمی‌گردد (خارج از host_permissions نرویم)
+  ---
+  duration_ms: 1.4236
+  type: 'test'
+  ...
+# Subtest: کلید با هدر Authorization: Bearer فرستاده می‌شود
+ok 5 - کلید با هدر Authorization: Bearer فرستاده می‌شود
+  ---
+  duration_ms: 0.8406
+  type: 'test'
+  ...
+# Subtest: مدلِ انتخابی کاربر عیناً در بدنه می‌آید
+ok 6 - مدلِ انتخابی کاربر عیناً در بدنه می‌آید
+  ---
+  duration_ms: 0.7976
+  type: 'test'
+  ...
+# Subtest: نبودِ مدل در تنظیمات یعنی مدل پیش‌فرض، نه مدل خالی
+ok 7 - نبودِ مدل در تنظیمات یعنی مدل پیش‌فرض، نه مدل خالی
+  ---
+  duration_ms: 0.7606
+  type: 'test'
+  ...
+# Subtest: پیام system و user هر دو فرستاده می‌شوند
+ok 8 - پیام system و user هر دو فرستاده می‌شوند
+  ---
+  duration_ms: 1.2924
+  type: 'test'
+  ...
+# Subtest: اگر مدل response_format را نپذیرد، بدون آن دوباره تلاش می‌شود
+ok 9 - اگر مدل response_format را نپذیرد، بدون آن دوباره تلاش می‌شود
+  ---
+  duration_ms: 0.9573
+  type: 'test'
+  ...
+# Subtest: حصار کد دور پاسخ پاک می‌شود
+ok 10 - حصار کد دور پاسخ پاک می‌شود
+  ---
+  duration_ms: 0.9306
+  type: 'test'
+  ...
+# Subtest: کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+ok 11 - کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+  ---
+  duration_ms: 1.1016
+  type: 'test'
+  ...
+# Subtest: ۴۰۱ به پیام فارسیِ «کلید نامعتبر» تبدیل می‌شود
+ok 12 - ۴۰۱ به پیام فارسیِ «کلید نامعتبر» تبدیل می‌شود
+  ---
+  duration_ms: 1.1999
+  type: 'test'
+  ...
+# Subtest: ۴۲۹ به پیام فارسیِ محدودیت نرخ تبدیل می‌شود
+ok 13 - ۴۲۹ به پیام فارسیِ محدودیت نرخ تبدیل می‌شود
+  ---
+  duration_ms: 3015.9219
+  type: 'test'
+  ...
+# Subtest: ۴۰۰ فقط یک‌بار بدون json تکرار می‌شود، نه بی‌نهایت
+ok 14 - ۴۰۰ فقط یک‌بار بدون json تکرار می‌شود، نه بی‌نهایت
+  ---
+  duration_ms: 1.3607
+  type: 'test'
+  ...
+# Subtest: خطای ارائه‌دهنده داخل پاسخ ۲۰۰ هم گرفته می‌شود
+ok 15 - خطای ارائه‌دهنده داخل پاسخ ۲۰۰ هم گرفته می‌شود
+  ---
+  duration_ms: 0.7345
+  type: 'test'
+  ...
+# Subtest: پاسخ خالی با ذکر finish_reason گزارش می‌شود
+ok 16 - پاسخ خالی با ذکر finish_reason گزارش می‌شود
+  ---
+  duration_ms: 0.8174
+  type: 'test'
+  ...
+# Subtest: واژه‌نامه هم با AiHubMix ساخته می‌شود
+ok 17 - واژه‌نامه هم با AiHubMix ساخته می‌شود
+  ---
+  duration_ms: 0.7616
+  type: 'test'
+  ...
+# Subtest: در حالت ترکیبی، AiHubMix می‌تواند موتور بازبین باشد
+ok 18 - در حالت ترکیبی، AiHubMix می‌تواند موتور بازبین باشد
+  ---
+  duration_ms: 1.2459
+  type: 'test'
+  ...
+# Subtest: درخواست به api.b.ai می‌رود، نه به chat.b.ai
+ok 19 - درخواست به api.b.ai می‌رود، نه به chat.b.ai
+  ---
+  duration_ms: 5.6679
+  type: 'test'
+  ...
+# Subtest: کلید با هدر Authorization: Bearer فرستاده می‌شود
+ok 20 - کلید با هدر Authorization: Bearer فرستاده می‌شود
+  ---
+  duration_ms: 1.2297
+  type: 'test'
+  ...
+# Subtest: مدلِ انتخابی کاربر عیناً در بدنه می‌آید
+ok 21 - مدلِ انتخابی کاربر عیناً در بدنه می‌آید
+  ---
+  duration_ms: 0.8492
+  type: 'test'
+  ...
+# Subtest: پیام system و user هر دو فرستاده می‌شوند
+ok 22 - پیام system و user هر دو فرستاده می‌شوند
+  ---
+  duration_ms: 1.8533
+  type: 'test'
+  ...
+# Subtest: کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+ok 23 - کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+  ---
+  duration_ms: 0.9837
+  type: 'test'
+  ...
+# Subtest: مدل انتخاب‌نشده پیام راهنما می‌دهد، نه خطای مبهم سرویس
+ok 24 - مدل انتخاب‌نشده پیام راهنما می‌دهد، نه خطای مبهم سرویس
+  ---
+  duration_ms: 0.6771
+  type: 'test'
+  ...
+# Subtest: مدلِ فقط-فاصله هم «انتخاب‌نشده» حساب می‌شود
+ok 25 - مدلِ فقط-فاصله هم «انتخاب‌نشده» حساب می‌شود
+  ---
+  duration_ms: 0.657
+  type: 'test'
+  ...
+# Subtest: اگر مدل response_format را نپذیرد، بدون آن دوباره تلاش می‌شود
+ok 26 - اگر مدل response_format را نپذیرد، بدون آن دوباره تلاش می‌شود
+  ---
+  duration_ms: 0.9522
+  type: 'test'
+  ...
+# Subtest: ۴۰۱ به پیام فارسیِ «کلید نامعتبر» تبدیل می‌شود
+ok 27 - ۴۰۱ به پیام فارسیِ «کلید نامعتبر» تبدیل می‌شود
+  ---
+  duration_ms: 0.857
+  type: 'test'
+  ...
+# Subtest: ۴۲۹ به پیام فارسیِ محدودیت نرخ تبدیل می‌شود
+ok 28 - ۴۲۹ به پیام فارسیِ محدودیت نرخ تبدیل می‌شود
+  ---
+  duration_ms: 3012.6385
+  type: 'test'
+  ...
+# Subtest: خطای ارائه‌دهنده داخل پاسخ ۲۰۰ هم گرفته می‌شود
+ok 29 - خطای ارائه‌دهنده داخل پاسخ ۲۰۰ هم گرفته می‌شود
+  ---
+  duration_ms: 1.208
+  type: 'test'
+  ...
+# Subtest: پاسخ خالی با ذکر finish_reason گزارش می‌شود
+ok 30 - پاسخ خالی با ذکر finish_reason گزارش می‌شود
+  ---
+  duration_ms: 0.7767
+  type: 'test'
+  ...
+# Subtest: فهرست مدل‌ها از /v1/models روی api.b.ai خوانده می‌شود
+ok 31 - فهرست مدل‌ها از /v1/models روی api.b.ai خوانده می‌شود
+  ---
+  duration_ms: 0.7602
+  type: 'test'
+  ...
+# Subtest: آرایهٔ مستقیم (بدون کلید data) هم پذیرفته می‌شود
+ok 32 - آرایهٔ مستقیم (بدون کلید data) هم پذیرفته می‌شود
+  ---
+  duration_ms: 0.7248
+  type: 'test'
+  ...
+# Subtest: ورودی‌های بی‌شناسه از فهرست حذف می‌شوند
+ok 33 - ورودی‌های بی‌شناسه از فهرست حذف می‌شوند
+  ---
+  duration_ms: 1.1202
+  type: 'test'
+  ...
+# Subtest: کلید خالی بدون درخواست شبکه‌ای رد می‌شود
+ok 34 - کلید خالی بدون درخواست شبکه‌ای رد می‌شود
+  ---
+  duration_ms: 0.912
+  type: 'test'
+  ...
+# Subtest: ۴۰۱ هنگام گرفتن فهرست، پیام فارسی می‌دهد
+ok 35 - ۴۰۱ هنگام گرفتن فهرست، پیام فارسی می‌دهد
+  ---
+  duration_ms: 0.7092
+  type: 'test'
+  ...
+# Subtest: پاسخ با ساختار غیرمنتظره به خطای روشن تبدیل می‌شود
+ok 36 - پاسخ با ساختار غیرمنتظره به خطای روشن تبدیل می‌شود
+  ---
+  duration_ms: 0.5431
+  type: 'test'
+  ...
+# Subtest: واژه‌نامه هم با B.AI ساخته می‌شود
+ok 37 - واژه‌نامه هم با B.AI ساخته می‌شود
+  ---
+  duration_ms: 0.7982
+  type: 'test'
+  ...
+# Subtest: در حالت ترکیبی، B.AI می‌تواند موتور بازبین باشد
+ok 38 - در حالت ترکیبی، B.AI می‌تواند موتور بازبین باشد
+  ---
+  duration_ms: 1.341
+  type: 'test'
+  ...
+# Subtest: local -> hybrid reviews cached drafts, and hybrid -> local never returns repaired text
+ok 39 - local -> hybrid reviews cached drafts, and hybrid -> local never returns repaired text
+  ---
+  duration_ms: 4.6334
+  type: 'test'
+  ...
+# Subtest: failed review stays retryable on the next request and preserves its confidence
+ok 40 - failed review stays retryable on the next request and preserves its confidence
+  ---
+  duration_ms: 1.0812
+  type: 'test'
+  ...
+# Subtest: review model, gate and context changes invalidate only final translations
+ok 41 - review model, gate and context changes invalidate only final translations
+  ---
+  duration_ms: 1.0577
+  type: 'test'
+  ...
+# Subtest: explicit retranslation bypasses both translation caches
+ok 42 - explicit retranslation bypasses both translation caches
+  ---
+  duration_ms: 0.747
+  type: 'test'
+  ...
+# Subtest: simultaneous checkpoints merge, survive a new worker and reject stale row writes
+ok 43 - simultaneous checkpoints merge, survive a new worker and reject stale row writes
+  ---
+  duration_ms: 2.4325
+  type: 'test'
+  ...
+# Subtest: cache queue recovers after storage fails, and rejects arbitrary storage keys
+ok 44 - cache queue recovers after storage fails, and rejects arbitrary storage keys
+  ---
+  duration_ms: 0.782
+  type: 'test'
+  ...
+# Subtest: custom tone and matching manual terms trigger hybrid review even on confident drafts
+ok 45 - custom tone and matching manual terms trigger hybrid review even on confident drafts
+  ---
+  duration_ms: 1.0822
+  type: 'test'
+  ...
+# Subtest: cloud prompt uses requested style and includes the manual rendering
+ok 46 - cloud prompt uses requested style and includes the manual rendering
+  ---
+  duration_ms: 0.7557
+  type: 'test'
+  ...
+# Subtest: production quality gate permits literal illness and known technical acronyms
+ok 47 - production quality gate permits literal illness and known technical acronyms
+  ---
+  duration_ms: 0.7996
+  type: 'test'
+  ...
+# Subtest: درخواست به codecraftapi.com/v1/chat/completions می‌رود
+ok 48 - درخواست به codecraftapi.com/v1/chat/completions می‌رود
+  ---
+  duration_ms: 5.3685
+  type: 'test'
+  ...
+# Subtest: کلید با هدر Authorization: Bearer فرستاده می‌شود
+ok 49 - کلید با هدر Authorization: Bearer فرستاده می‌شود
+  ---
+  duration_ms: 1.3256
+  type: 'test'
+  ...
+# Subtest: مدلِ انتخابی کاربر عیناً در بدنه می‌آید
+ok 50 - مدلِ انتخابی کاربر عیناً در بدنه می‌آید
+  ---
+  duration_ms: 0.9045
+  type: 'test'
+  ...
+# Subtest: نبودِ مدل یعنی پیش‌فرضِ مستندات، نه مدل خالی
+ok 51 - نبودِ مدل یعنی پیش‌فرضِ مستندات، نه مدل خالی
+  ---
+  duration_ms: 1.8766
+  type: 'test'
+  ...
+# Subtest: پیام system و user هر دو فرستاده می‌شوند
+ok 52 - پیام system و user هر دو فرستاده می‌شوند
+  ---
+  duration_ms: 1.5361
+  type: 'test'
+  ...
+# Subtest: کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+ok 53 - کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+  ---
+  duration_ms: 0.9134
+  type: 'test'
+  ...
+# Subtest: ۴۰۱ به پیام فارسیِ «کلید نامعتبر» تبدیل می‌شود
+ok 54 - ۴۰۱ به پیام فارسیِ «کلید نامعتبر» تبدیل می‌شود
+  ---
+  duration_ms: 0.8995
+  type: 'test'
+  ...
+# Subtest: ۴۲۹ به پیام فارسیِ محدودیت نرخ تبدیل می‌شود
+ok 55 - ۴۲۹ به پیام فارسیِ محدودیت نرخ تبدیل می‌شود
+  ---
+  duration_ms: 3010.5978
+  type: 'test'
+  ...
+# Subtest: صفحهٔ «بررسی امنیتی» با پیام روشن گزارش می‌شود، نه «مدل مجاز نیست»
+ok 56 - صفحهٔ «بررسی امنیتی» با پیام روشن گزارش می‌شود، نه «مدل مجاز نیست»
+  ---
+  duration_ms: 1.2309
+  type: 'test'
+  ...
+# Subtest: ۵۰۲ با صفحهٔ HTML، خطای دروازه است نه ضدربات
+ok 57 - ۵۰۲ با صفحهٔ HTML، خطای دروازه است نه ضدربات
+  ---
+  duration_ms: 3022.5791
+  type: 'test'
+  ...
+# Subtest: ۵۰۲ گذرا با تلاش دوباره جبران می‌شود
+ok 58 - ۵۰۲ گذرا با تلاش دوباره جبران می‌شود
+  ---
+  duration_ms: 1016.1078
+  type: 'test'
+  ...
+# Subtest: ۵۰۲ با بدنهٔ JSON هم قابل تلاش دوباره است
+ok 59 - ۵۰۲ با بدنهٔ JSON هم قابل تلاش دوباره است
+  ---
+  duration_ms: 1001.3974
+  type: 'test'
+  ...
+# Subtest: ۵۰۰ خطای پایدار است و تلاش دوباره نمی‌خورد
+ok 60 - ۵۰۰ خطای پایدار است و تلاش دوباره نمی‌خورد
+  ---
+  duration_ms: 0.9719
+  type: 'test'
+  ...
+# Subtest: خطای JSONِ واقعی همچنان پیام خودش را می‌گیرد، نه پیام ضدربات
+ok 61 - خطای JSONِ واقعی همچنان پیام خودش را می‌گیرد، نه پیام ضدربات
+  ---
+  duration_ms: 0.6924
+  type: 'test'
+  ...
+# Subtest: فهرست مدل‌ها از /v1/models خوانده و مرتب می‌شود
+ok 62 - فهرست مدل‌ها از /v1/models خوانده و مرتب می‌شود
+  ---
+  duration_ms: 0.6568
+  type: 'test'
+  ...
+# Subtest: کلید خالی بدون درخواست شبکه‌ای رد می‌شود
+ok 63 - کلید خالی بدون درخواست شبکه‌ای رد می‌شود
+  ---
+  duration_ms: 0.5155
+  type: 'test'
+  ...
+# Subtest: صفحهٔ ضدربات هنگام گرفتن فهرست هم تشخیص داده می‌شود
+ok 64 - صفحهٔ ضدربات هنگام گرفتن فهرست هم تشخیص داده می‌شود
+  ---
+  duration_ms: 0.5859
+  type: 'test'
+  ...
+# Subtest: واژه‌نامه هم با CodeCraft ساخته می‌شود
+ok 65 - واژه‌نامه هم با CodeCraft ساخته می‌شود
+  ---
+  duration_ms: 0.7158
+  type: 'test'
+  ...
+# Subtest: در حالت ترکیبی، CodeCraft می‌تواند موتور بازبین باشد
+ok 66 - در حالت ترکیبی، CodeCraft می‌تواند موتور بازبین باشد
+  ---
+  duration_ms: 1.2692
+  type: 'test'
+  ...
+# Subtest: first usable batch becomes visible immediately; missing outputs alone are retried and checkpointed
+ok 67 - first usable batch becomes visible immediately; missing outputs alone are retried and checkpointed
+  ---
+  duration_ms: 23.8833
+  type: 'test'
+  ...
+# Subtest: navigation while a request is pending cannot change the new video or its status
+ok 68 - navigation while a request is pending cannot change the new video or its status
+  ---
+  duration_ms: 2.3629
+  type: 'test'
+  ...
+# Subtest: persistent errors stop after bounded attempts without losing completed subtitles
+ok 69 - persistent errors stop after bounded attempts without losing completed subtitles
+  ---
+  duration_ms: 11.9831
+  type: 'test'
+  ...
+# Subtest: manual retranslation preserves old text on failure and replaces the complete sentence on success
+ok 70 - manual retranslation preserves old text on failure and replaces the complete sentence on success
+  ---
+  duration_ms: 2.5861
+  type: 'test'
+  ...
+# Subtest: semantic unit keeps the complete Persian sentence for rendering across all source cues
+ok 71 - semantic unit keeps the complete Persian sentence for rendering across all source cues
+  ---
+  duration_ms: 1.3728
+  type: 'test'
+  ...
+# Subtest: زمان خواندن کف دارد و با طول متن رشد می‌کند
+ok 72 - زمان خواندن کف دارد و با طول متن رشد می‌کند
+  ---
+  duration_ms: 2.2829
+  type: 'test'
+  ...
+# Subtest: در مکث بین دو جمله، خط قبلی روی صفحه می‌ماند
+ok 73 - در مکث بین دو جمله، خط قبلی روی صفحه می‌ماند
+  ---
+  duration_ms: 0.7527
+  type: 'test'
+  ...
+# Subtest: خط کوتاه دست‌کم کف زمان روی صفحه می‌ماند
+ok 74 - خط کوتاه دست‌کم کف زمان روی صفحه می‌ماند
+  ---
+  duration_ms: 0.6241
+  type: 'test'
+  ...
+# Subtest: پنجره هرگز روی خط بعدی نمی‌افتد
+ok 75 - پنجره هرگز روی خط بعدی نمی‌افتد
+  ---
+  duration_ms: 0.5885
+  type: 'test'
+  ...
+# Subtest: در سکوت طولانی برای همیشه نمی‌ماند
+ok 76 - در سکوت طولانی برای همیشه نمی‌ماند
+  ---
+  duration_ms: 0.5873
+  type: 'test'
+  ...
+# Subtest: متن بسیار بلند هم از سقف مطلق فراتر نمی‌رود
+ok 77 - متن بسیار بلند هم از سقف مطلق فراتر نمی‌رود
+  ---
+  duration_ms: 1.1723
+  type: 'test'
+  ...
+# Subtest: پنجره هرگز کوتاه‌تر از خودِ گفتار نمی‌شود
+ok 78 - پنجره هرگز کوتاه‌تر از خودِ گفتار نمی‌شود
+  ---
+  duration_ms: 0.6334
+  type: 'test'
+  ...
+# Subtest: روی الگوی واقعی، صفحه دیگر بیشتر وقت‌ها خالی نیست
+ok 79 - روی الگوی واقعی، صفحه دیگر بیشتر وقت‌ها خالی نیست
+  ---
+  duration_ms: 2.3108
+  type: 'test'
+  ...
+# Subtest: هیچ لحظه‌ای بیش از یک خط انتخاب نمی‌شود
+ok 80 - هیچ لحظه‌ای بیش از یک خط انتخاب نمی‌شود
+  ---
+  duration_ms: 1.5773
+  type: 'test'
+  ...
+# Subtest: صفحهٔ تکی همیشه همان صفحه است
+ok 81 - صفحهٔ تکی همیشه همان صفحه است
+  ---
+  duration_ms: 0.7429
+  type: 'test'
+  ...
+# Subtest: همهٔ صفحه‌ها دیده می‌شوند و هیچ‌کدام پلک نمی‌زند
+ok 82 - همهٔ صفحه‌ها دیده می‌شوند و هیچ‌کدام پلک نمی‌زند
+  ---
+  duration_ms: 1.4889
+  type: 'test'
+  ...
+# Subtest: پنجرهٔ تنگ هم باعث عقب‌گرد صفحه نمی‌شود
+ok 83 - پنجرهٔ تنگ هم باعث عقب‌گرد صفحه نمی‌شود
+  ---
+  duration_ms: 0.8209
+  type: 'test'
+  ...
+# Subtest: بعد از پایان پنجره، آخرین صفحه می‌ماند نه چیز نامعتبر
+ok 84 - بعد از پایان پنجره، آخرین صفحه می‌ماند نه چیز نامعتبر
+  ---
+  duration_ms: 0.8252
+  type: 'test'
+  ...
+# Subtest: speakLocal خطوط را به /speak سرور محلی می‌فرستد
+ok 85 - speakLocal خطوط را به /speak سرور محلی می‌فرستد
+  ---
+  duration_ms: 4.4201
+  type: 'test'
+  ...
+# Subtest: speakLocal اسلش پایانی آدرس را دوبار نمی‌گذارد
+ok 86 - speakLocal اسلش پایانی آدرس را دوبار نمی‌گذارد
+  ---
+  duration_ms: 0.7568
+  type: 'test'
+  ...
+# Subtest: speakLocal برای فهرست خالی اصلاً درخواست نمی‌زند
+ok 87 - speakLocal برای فهرست خالی اصلاً درخواست نمی‌زند
+  ---
+  duration_ms: 0.6278
+  type: 'test'
+  ...
+# Subtest: speakLocal وقتی سرور خاموش است پیام راهنما می‌دهد
+ok 88 - speakLocal وقتی سرور خاموش است پیام راهنما می‌دهد
+  ---
+  duration_ms: 0.9439
+  type: 'test'
+  ...
+# Subtest: speakLocal پیام ۵۰۳ سرور (نبود piper) را عیناً منتقل می‌کند
+ok 89 - speakLocal پیام ۵۰۳ سرور (نبود piper) را عیناً منتقل می‌کند
+  ---
+  duration_ms: 0.6817
+  type: 'test'
+  ...
+# Subtest: speakLocal خطای HTTP معمولی را گزارش می‌کند
+ok 90 - speakLocal خطای HTTP معمولی را گزارش می‌کند
+  ---
+  duration_ms: 0.6432
+  type: 'test'
+  ...
+# Subtest: speakLocal پاسخ با تعداد کلیپ نادرست را رد می‌کند
+ok 91 - speakLocal پاسخ با تعداد کلیپ نادرست را رد می‌کند
+  ---
+  duration_ms: 0.7374
+  type: 'test'
+  ...
+# Subtest: fetchLocalVoices فهرست صداها را برمی‌گرداند
+ok 92 - fetchLocalVoices فهرست صداها را برمی‌گرداند
+  ---
+  duration_ms: 0.7409
+  type: 'test'
+  ...
+# Subtest: fetchLocalVoices نبود موتور گفتار را با پیام سرور گزارش می‌کند
+ok 93 - fetchLocalVoices نبود موتور گفتار را با پیام سرور گزارش می‌کند
+  ---
+  duration_ms: 0.6891
+  type: 'test'
+  ...
+# Subtest: checkLocalServer پرچم‌های دوبله را منتقل می‌کند
+ok 94 - checkLocalServer پرچم‌های دوبله را منتقل می‌کند
+  ---
+  duration_ms: 0.8102
+  type: 'test'
+  ...
+# Subtest: checkLocalServer برای سرور قدیمی دوبله را خاموش گزارش می‌کند
+ok 95 - checkLocalServer برای سرور قدیمی دوبله را خاموش گزارش می‌کند
+  ---
+  duration_ms: 0.6597
+  type: 'test'
+  ...
+# Subtest: quality report separates missing output, terminology, idioms and human ratings
+ok 96 - quality report separates missing output, terminology, idioms and human ratings
+  ---
+  duration_ms: 2.3607
+  type: 'test'
+  ...
+# Subtest: literal illness and established technical acronyms are not false positives
+ok 97 - literal illness and established technical acronyms are not false positives
+  ---
+  duration_ms: 2.5133
+  type: 'test'
+  ...
+# Subtest: پیش‌نویس با مترجم رایگان گوگل می‌آید، نه با موتور انتخابی
+ok 98 - پیش‌نویس با مترجم رایگان گوگل می‌آید، نه با موتور انتخابی
+  ---
+  duration_ms: 4.4135
+  type: 'test'
+  ...
+# Subtest: خط‌های پیش‌نویس «در انتظار بازبینی» می‌مانند تا موتور اصلی جایشان را بگیرد
+ok 99 - خط‌های پیش‌نویس «در انتظار بازبینی» می‌مانند تا موتور اصلی جایشان را بگیرد
+  ---
+  duration_ms: 2.6375
+  type: 'test'
+  ...
+# Subtest: پیش‌نویس آماده با ترجمهٔ اصلی جایگزین می‌شود
+ok 100 - پیش‌نویس آماده با ترجمهٔ اصلی جایگزین می‌شود
+  ---
+  duration_ms: 15.1079
+  type: 'test'
+  ...
+# Subtest: draft starts immediately and late drafts cannot overwrite the professional result
+ok 101 - draft starts immediately and late drafts cannot overwrite the professional result
+  ---
+  duration_ms: 3.8896
+  type: 'test'
+  ...
+# Subtest: professional translation waits for glossary so terminology is consistent from the first line
+ok 102 - professional translation waits for glossary so terminology is consistent from the first line
+  ---
+  duration_ms: 3.5007
+  type: 'test'
+  ...
+# Subtest: provisional Persian cannot contaminate the context of the professional translator
+ok 103 - provisional Persian cannot contaminate the context of the professional translator
+  ---
+  duration_ms: 0.7916
+  type: 'test'
+  ...
+# Subtest: draft requests follow a seek that occurs while the first response is pending
+ok 104 - draft requests follow a seek that occurs while the first response is pending
+  ---
+  duration_ms: 1.5924
+  type: 'test'
+  ...
+# Subtest: draft response cannot affect a newly navigated video
+ok 105 - draft response cannot affect a newly navigated video
+  ---
+  duration_ms: 1.5518
+  type: 'test'
+  ...
+# Subtest: manual retranslation wins over a late draft even if it is still review pending
+ok 106 - manual retranslation wins over a late draft even if it is still review pending
+  ---
+  duration_ms: 0.9645
+  type: 'test'
+  ...
+# Subtest: Google failure does not prevent the main workflow completing
+ok 107 - Google failure does not prevent the main workflow completing
+  ---
+  duration_ms: 1.6204
+  type: 'test'
+  ...
+# Subtest: خاموش بودن نمایش فوری هیچ درخواستی نمی‌فرستد
+ok 108 - خاموش بودن نمایش فوری هیچ درخواستی نمی‌فرستد
+  ---
+  duration_ms: 0.7106
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ آمادهٔ قبلی با پیش‌نویس خراب نمی‌شود
+ok 109 - ترجمهٔ آمادهٔ قبلی با پیش‌نویس خراب نمی‌شود
+  ---
+  duration_ms: 1.2824
+  type: 'test'
+  ...
+# Subtest: شکست پیش‌نویس مسیر اصلی را نمی‌خواباند
+ok 110 - شکست پیش‌نویس مسیر اصلی را نمی‌خواباند
+  ---
+  duration_ms: 0.8451
+  type: 'test'
+  ...
+# Subtest: پیش‌نویس از محل پخش شروع می‌شود، نه از ابتدای ویدیو
+ok 111 - پیش‌نویس از محل پخش شروع می‌شود، نه از ابتدای ویدیو
+  ---
+  duration_ms: 1.9257
+  type: 'test'
+  ...
+# Subtest: Gemini جمله‌های بیشتری در هر درخواست می‌فرستد تا درخواست کمتری خرج شود
+ok 112 - Gemini جمله‌های بیشتری در هر درخواست می‌فرستد تا درخواست کمتری خرج شود
+  ---
+  duration_ms: 18.4842
+  type: 'test'
+  ...
+# Subtest: 323 subtitle units need at most twelve Gemini requests, including the startup buffer
+ok 113 - 323 subtitle units need at most twelve Gemini requests, including the startup buffer
+  ---
+  duration_ms: 6.3869
+  type: 'test'
+  ...
+# Subtest: هر درخواست، خط‌های بعد از دسته را به‌عنوان زمینه همراه دارد
+ok 114 - هر درخواست، خط‌های بعد از دسته را به‌عنوان زمینه همراه دارد
+  ---
+  duration_ms: 1.9268
+  type: 'test'
+  ...
+# Subtest: تمام‌شدن سهمیهٔ روزانه صف را فوراً متوقف می‌کند
+ok 115 - تمام‌شدن سهمیهٔ روزانه صف را فوراً متوقف می‌کند
+  ---
+  duration_ms: 1.0267
+  type: 'test'
+  ...
+# Subtest: خطای معمولی هنوز چند تلاش محدود دارد (رفتار قبلی حفظ شده)
+ok 116 - خطای معمولی هنوز چند تلاش محدود دارد (رفتار قبلی حفظ شده)
+  ---
+  duration_ms: 5.8328
+  type: 'test'
+  ...
+# Subtest: اعلان ادامه با مدل جایگزین در وضعیت دیده می‌شود
+ok 117 - اعلان ادامه با مدل جایگزین در وضعیت دیده می‌شود
+  ---
+  duration_ms: 2.1256
+  type: 'test'
+  ...
+# Subtest: مهاجرت: پیش‌فرض قدیمی 3.8 یک‌بار به «خودکار» می‌رود؛ انتخاب‌های دیگر دست نمی‌خورند
+ok 118 - مهاجرت: پیش‌فرض قدیمی 3.8 یک‌بار به «خودکار» می‌رود؛ انتخاب‌های دیگر دست نمی‌خورند
+  ---
+  duration_ms: 1.2484
+  type: 'test'
+  ...
+# Subtest: retired models migrate to auto even when the migration already ran
+ok 119 - retired models migrate to auto even when the migration already ran
+  ---
+  duration_ms: 0.8783
+  type: 'test'
+  ...
+# Subtest: مدل پیش‌فرض Gemini «خودکار» است و به Gemini 4 Hydrogen می‌رود
+ok 120 - مدل پیش‌فرض Gemini «خودکار» است و به Gemini 4 Hydrogen می‌رود
+  ---
+  duration_ms: 9.5276
+  type: 'test'
+  ...
+# Subtest: درخواست Gemini 3.8 دما نمی‌فرستد و «تفکر» را اقتصادی می‌گذارد
+ok 121 - درخواست Gemini 3.8 دما نمی‌فرستد و «تفکر» را اقتصادی می‌گذارد
+  ---
+  duration_ms: 1.9423
+  type: 'test'
+  ...
+# Subtest: «دقیق‌تر» و «حداکثر» تفکر medium/high می‌فرستند و مقدار نامعتبر به low برمی‌گردد
+ok 122 - «دقیق‌تر» و «حداکثر» تفکر medium/high می‌فرستند و مقدار نامعتبر به low برمی‌گردد
+  ---
+  duration_ms: 5.5043
+  type: 'test'
+  ...
+# Subtest: خروجی مستقیم با عدد حذف‌شده فقط برای همان خط بازبینی می‌شود
+ok 123 - خروجی مستقیم با عدد حذف‌شده فقط برای همان خط بازبینی می‌شود
+  ---
+  duration_ms: 1.9877
+  type: 'test'
+  ...
+# Subtest: legacy selections never send requests to retired models
+ok 124 - legacy selections never send requests to retired models
+  ---
+  duration_ms: 4.6678
+  type: 'test'
+  ...
+# Subtest: ترجمه‌های id-محور حتی با ترتیب به‌هم‌ریخته سر جای درست می‌نشینند
+ok 125 - ترجمه‌های id-محور حتی با ترتیب به‌هم‌ریخته سر جای درست می‌نشینند
+  ---
+  duration_ms: 1.2421
+  type: 'test'
+  ...
+# Subtest: خطِ جاافتاده خط‌های بعدی را جابه‌جا نمی‌کند و فقط خودش دوباره فرستاده می‌شود
+ok 126 - خطِ جاافتاده خط‌های بعدی را جابه‌جا نمی‌کند و فقط خودش دوباره فرستاده می‌شود
+  ---
+  duration_ms: 1.6901
+  type: 'test'
+  ...
+# Subtest: آرایهٔ سادهٔ رشته‌ها (مدل‌هایی که اسکیما را نادیده می‌گیرند) هنوز پذیرفته می‌شود
+ok 127 - آرایهٔ سادهٔ رشته‌ها (مدل‌هایی که اسکیما را نادیده می‌گیرند) هنوز پذیرفته می‌شود
+  ---
+  duration_ms: 2.5741
+  type: 'test'
+  ...
+# Subtest: پرامپت راهنمای زیرنویس خودکار و خط‌های بعد را دارد، به ترتیب درست
+ok 128 - پرامپت راهنمای زیرنویس خودکار و خط‌های بعد را دارد، به ترتیب درست
+  ---
+  duration_ms: 1.2074
+  type: 'test'
+  ...
+# Subtest: سقف دقیقه‌ای: به‌اندازهٔ retryDelayِ سرویس صبر و همان مدل دوباره امتحان می‌شود
+ok 129 - سقف دقیقه‌ای: به‌اندازهٔ retryDelayِ سرویس صبر و همان مدل دوباره امتحان می‌شود
+  ---
+  duration_ms: 53.6723
+  type: 'test'
+  ...
+# Subtest: سهمیهٔ روزانه دوباره تلاش نمی‌شود؛ مستقیم به مدل بعدی می‌رود و کاربر مطلع می‌شود
+ok 130 - سهمیهٔ روزانه دوباره تلاش نمی‌شود؛ مستقیم به مدل بعدی می‌رود و کاربر مطلع می‌شود
+  ---
+  duration_ms: 17.5766
+  type: 'test'
+  ...
+# Subtest: مدلِ تمام‌شده در همان روز دوباره امتحان نمی‌شود (درخواست هدر نمی‌رود)
+ok 131 - مدلِ تمام‌شده در همان روز دوباره امتحان نمی‌شود (درخواست هدر نمی‌رود)
+  ---
+  duration_ms: 1.3771
+  type: 'test'
+  ...
+# Subtest: با خاموش بودن گذر خودکار: یک درخواست، توقف، و پرچم quotaExhausted
+ok 132 - با خاموش بودن گذر خودکار: یک درخواست، توقف، و پرچم quotaExhausted
+  ---
+  duration_ms: 1.1329
+  type: 'test'
+  ...
+# Subtest: اگر سهمیهٔ همهٔ مدل‌ها تمام باشد، هر مدل فقط یک بار امتحان و زمان صفرشدن گفته می‌شود
+ok 133 - اگر سهمیهٔ همهٔ مدل‌ها تمام باشد، هر مدل فقط یک بار امتحان و زمان صفرشدن گفته می‌شود
+  ---
+  duration_ms: 1.4448
+  type: 'test'
+  ...
+# Subtest: unavailable selected model falls back after a 404 and reports the replacement
+ok 134 - unavailable selected model falls back after a 404 and reports the replacement
+  ---
+  duration_ms: 1.0336
+  type: 'test'
+  ...
+# Subtest: unavailable fallback model does not stop the chain after a daily quota error
+ok 135 - unavailable fallback model does not stop the chain after a daily quota error
+  ---
+  duration_ms: 1.1804
+  type: 'test'
+  ...
+# Subtest: all unavailable models stop after one attempt each without claiming a quota reset
+ok 136 - all unavailable models stop after one attempt each without claiming a quota reset
+  ---
+  duration_ms: 1.5871
+  type: 'test'
+  ...
+# Subtest: mixed quota and unavailable failures are reported without claiming all quotas are exhausted
+ok 137 - mixed quota and unavailable failures are reported without claiming all quotas are exhausted
+  ---
+  duration_ms: 2.0518
+  type: 'test'
+  ...
+# Subtest: disabling fallback keeps the selected model and explains how to recover from 404
+ok 138 - disabling fallback keeps the selected model and explains how to recover from 404
+  ---
+  duration_ms: 1.0213
+  type: 'test'
+  ...
+# Subtest: access denial never triggers model fallback
+ok 139 - access denial never triggers model fallback
+  ---
+  duration_ms: 0.8452
+  type: 'test'
+  ...
+# Subtest: هر ۴۰۰ «کلید نامعتبر» نیست؛ فقط API_KEY_INVALID
+ok 140 - هر ۴۰۰ «کلید نامعتبر» نیست؛ فقط API_KEY_INVALID
+  ---
+  duration_ms: 2.4181
+  type: 'test'
+  ...
+# Subtest: classifyGeminiQuota و parseRetryDelay شکل واقعی خطا را درست می‌خوانند
+ok 141 - classifyGeminiQuota و parseRetryDelay شکل واقعی خطا را درست می‌خوانند
+  ---
+  duration_ms: 0.6559
+  type: 'test'
+  ...
+# Subtest: زمان صفرشدن سهمیه همیشه بین یک دقیقه و یک روز است
+ok 142 - زمان صفرشدن سهمیه همیشه بین یک دقیقه و یک روز است
+  ---
+  duration_ms: 0.9164
+  type: 'test'
+  ...
+# Subtest: compact Gemini instructions preserve fidelity rules with substantially less repeated text
+ok 143 - compact Gemini instructions preserve fidelity rules with substantially less repeated text
+  ---
+  duration_ms: 0.6891
+  type: 'test'
+  ...
+# Subtest: simultaneous identical batches share one request and keep independent result arrays
+ok 144 - simultaneous identical batches share one request and keep independent result arrays
+  ---
+  duration_ms: 0.8896
+  type: 'test'
+  ...
+# Subtest: failed shared work is released, and forced retranslation bypasses sharing and cache
+ok 145 - failed shared work is released, and forced retranslation bypasses sharing and cache
+  ---
+  duration_ms: 1.2376
+  type: 'test'
+  ...
+# Subtest: thinking level and surrounding speech cannot reuse an incompatible Gemini cache entry
+ok 146 - thinking level and surrounding speech cannot reuse an incompatible Gemini cache entry
+  ---
+  duration_ms: 1.3246
+  type: 'test'
+  ...
+# Subtest: repair carries the immediate source and translated neighbors and constrains output count
+ok 147 - repair carries the immediate source and translated neighbors and constrains output count
+  ---
+  duration_ms: 1.1851
+  type: 'test'
+  ...
+# Subtest: 3.6 accurate mode uses medium thinking
+ok 148 - 3.6 accurate mode uses medium thinking
+  ---
+  duration_ms: 0.8531
+  type: 'test'
+  ...
+# Subtest: conflicting duplicate ids are repaired without retranslating valid rows
+ok 149 - conflicting duplicate ids are repaired without retranslating valid rows
+  ---
+  duration_ms: 1.0811
+  type: 'test'
+  ...
+# Subtest: all consumers receive a shared fallback notice, including fallback during repair
+ok 150 - all consumers receive a shared fallback notice, including fallback during repair
+  ---
+  duration_ms: 1.6778
+  type: 'test'
+  ...
+# Subtest: Pro انتخاب‌شدنی است و درخواستش با سطح تفکر انتخابی به همان مدل می‌رود
+ok 151 - Pro انتخاب‌شدنی است و درخواستش با سطح تفکر انتخابی به همان مدل می‌رود
+  ---
+  duration_ms: 1.0002
+  type: 'test'
+  ...
+# Subtest: Pro و تفکر high مهلت طولانی‌تری از ۲۵ ثانیهٔ پیش‌فرض می‌گیرند
+ok 152 - Pro و تفکر high مهلت طولانی‌تری از ۲۵ ثانیهٔ پیش‌فرض می‌گیرند
+  ---
+  duration_ms: 0.7296
+  type: 'test'
+  ...
+# Subtest: کلید رایگان روی Pro: به Hydrogen می‌رود، علت را می‌گوید و تا مدتی Pro را دوباره امتحان نمی‌کند
+ok 153 - کلید رایگان روی Pro: به Hydrogen می‌رود، علت را می‌گوید و تا مدتی Pro را دوباره امتحان نمی‌کند
+  ---
+  duration_ms: 1.2568
+  type: 'test'
+  ...
+# Subtest: قفل «کلید رایگان» به کلید بسته است؛ کلید دیگر دوباره Pro را امتحان می‌کند
+ok 154 - قفل «کلید رایگان» به کلید بسته است؛ کلید دیگر دوباره Pro را امتحان می‌کند
+  ---
+  duration_ms: 1.2535
+  type: 'test'
+  ...
+# Subtest: کلید رایگان روی Pro با گذر خاموش: یک درخواست، خطای روشن، بدون ادعای اتمام سهمیه
+ok 155 - کلید رایگان روی Pro با گذر خاموش: یک درخواست، خطای روشن، بدون ادعای اتمام سهمیه
+  ---
+  duration_ms: 0.857
+  type: 'test'
+  ...
+# Subtest: انتخاب Flash هرگز به Pro گذر نمی‌کند (هزینهٔ ناخواسته ندارد)
+ok 156 - انتخاب Flash هرگز به Pro گذر نمی‌کند (هزینهٔ ناخواسته ندارد)
+  ---
+  duration_ms: 1.4264
+  type: 'test'
+  ...
+# Subtest: سقف روزانهٔ پروژهٔ پولی «سهمیهٔ رایگان» نامیده نمی‌شود
+ok 157 - سقف روزانهٔ پروژهٔ پولی «سهمیهٔ رایگان» نامیده نمی‌شود
+  ---
+  duration_ms: 3.6363
+  type: 'test'
+  ...
+# Subtest: classifyGeminiQuota کلید رایگان و سقف صفر را تشخیص می‌دهد
+ok 158 - classifyGeminiQuota کلید رایگان و سقف صفر را تشخیص می‌دهد
+  ---
+  duration_ms: 1.0175
+  type: 'test'
+  ...
+# Subtest: بررسی نوع کلید: پولی، رایگان، پولیِ به سقف خورده، و کلید نامعتبر
+ok 159 - بررسی نوع کلید: پولی، رایگان، پولیِ به سقف خورده، و کلید نامعتبر
+  ---
+  duration_ms: 4.2869
+  type: 'test'
+  ...
+# Subtest: بعد از وصل‌شدن صورتحساب، بررسی موفقِ کلید قفل Pro را برمی‌دارد
+ok 160 - بعد از وصل‌شدن صورتحساب، بررسی موفقِ کلید قفل Pro را برمی‌دارد
+  ---
+  duration_ms: 2.1421
+  type: 'test'
+  ...
+# Subtest: خودکار: زنجیره از جدید به قدیم است و با اتمام سهمیه به مدل قبلی می‌رود
+ok 161 - خودکار: زنجیره از جدید به قدیم است و با اتمام سهمیه به مدل قبلی می‌رود
+  ---
+  duration_ms: 1.2758
+  type: 'test'
+  ...
+# Subtest: خودکار: اگر جدیدترین مدل درخواست را نپذیرد (۴۰۰)، ترجمه با مدل قبلی ادامه می‌یابد و آن مدل کنار می‌رود
+ok 162 - خودکار: اگر جدیدترین مدل درخواست را نپذیرد (۴۰۰)، ترجمه با مدل قبلی ادامه می‌یابد و آن مدل کنار می‌رود
+  ---
+  duration_ms: 1.1589
+  type: 'test'
+  ...
+# Subtest: انتخاب دستی: ۴۰۰ هنوز همان خطا را می‌دهد و مدل عوض نمی‌شود
+ok 163 - انتخاب دستی: ۴۰۰ هنوز همان خطا را می‌دهد و مدل عوض نمی‌شود
+  ---
+  duration_ms: 0.8414
+  type: 'test'
+  ...
+# Subtest: خودکار هرگز مدل‌های سنگین (Carbon، Argon، Pro) را امتحان نمی‌کند
+ok 164 - خودکار هرگز مدل‌های سنگین (Carbon، Argon، Pro) را امتحان نمی‌کند
+  ---
+  duration_ms: 1.682
+  type: 'test'
+  ...
+# Subtest: فهرست API: مدل‌های غیرمتنی، آزمایشی، نام مستعار و نسل قدیم کنار گذاشته می‌شوند
+ok 165 - فهرست API: مدل‌های غیرمتنی، آزمایشی، نام مستعار و نسل قدیم کنار گذاشته می‌شوند
+  ---
+  duration_ms: 1.1889
+  type: 'test'
+  ...
+# Subtest: مدلی با شمارهٔ نسل بالاتر خودکار پیش از مدل‌های شناخته‌شده امتحان می‌شود
+ok 166 - مدلی با شمارهٔ نسل بالاتر خودکار پیش از مدل‌های شناخته‌شده امتحان می‌شود
+  ---
+  duration_ms: 1.0563
+  type: 'test'
+  ...
+# Subtest: مدلی که بعد از نخستین فهرست پیدا شده «تازه» است؛ با کلیدِ خاموش فقط جانشینِ خط همه‌منظوره پذیرفته می‌شود
+ok 167 - مدلی که بعد از نخستین فهرست پیدا شده «تازه» است؛ با کلیدِ خاموش فقط جانشینِ خط همه‌منظوره پذیرفته می‌شود
+  ---
+  duration_ms: 3.1348
+  type: 'test'
+  ...
+# Subtest: مدل تازه‌ای که جواب ندهد ترجمه را متوقف نمی‌کند و تا چند ساعت کنار می‌رود
+ok 168 - مدل تازه‌ای که جواب ندهد ترجمه را متوقف نمی‌کند و تا چند ساعت کنار می‌رود
+  ---
+  duration_ms: 3.8701
+  type: 'test'
+  ...
+# Subtest: فهرست کهنه در پس‌زمینه تازه می‌شود و دستهٔ بعدی مدل تازه را به کار می‌برد
+ok 169 - فهرست کهنه در پس‌زمینه تازه می‌شود و دستهٔ بعدی مدل تازه را به کار می‌برد
+  ---
+  duration_ms: 1.2412
+  type: 'test'
+  ...
+# Subtest: خطای گرفتن فهرست، ترجمه و فهرست مدل‌های شناخته‌شده را خراب نمی‌کند
+ok 170 - خطای گرفتن فهرست، ترجمه و فهرست مدل‌های شناخته‌شده را خراب نمی‌کند
+  ---
+  duration_ms: 1.1583
+  type: 'test'
+  ...
+# Subtest: شمارهٔ نسل عددی مقایسه می‌شود، نه متنی
+ok 171 - شمارهٔ نسل عددی مقایسه می‌شود، نه متنی
+  ---
+  duration_ms: 0.626
+  type: 'test'
+  ...
+# Subtest: ترجمه به endpoint رسمی Chat Completions هاجینگ‌فیس می‌رود
+ok 172 - ترجمه به endpoint رسمی Chat Completions هاجینگ‌فیس می‌رود
+  ---
+  duration_ms: 6.2116
+  type: 'test'
+  ...
+# Subtest: توکن خالی پیش از درخواست شبکه‌ای رد می‌شود
+ok 173 - توکن خالی پیش از درخواست شبکه‌ای رد می‌شود
+  ---
+  duration_ms: 1.0396
+  type: 'test'
+  ...
+# Subtest: مدل خالی پیام راهنما می‌دهد
+ok 174 - مدل خالی پیام راهنما می‌دهد
+  ---
+  duration_ms: 0.7738
+  type: 'test'
+  ...
+# Subtest: اگر response_format پذیرفته نشود، درخواست بدون آن تکرار می‌شود
+ok 175 - اگر response_format پذیرفته نشود، درخواست بدون آن تکرار می‌شود
+  ---
+  duration_ms: 1.4433
+  type: 'test'
+  ...
+# Subtest: ۴۰۳ به خطای روشنِ مجوز مدل تبدیل می‌شود
+ok 176 - ۴۰۳ به خطای روشنِ مجوز مدل تبدیل می‌شود
+  ---
+  duration_ms: 2.2433
+  type: 'test'
+  ...
+# Subtest: فهرست مدل‌ها از /v1/models خوانده، یکتا و مرتب می‌شود
+ok 177 - فهرست مدل‌ها از /v1/models خوانده، یکتا و مرتب می‌شود
+  ---
+  duration_ms: 10.1856
+  type: 'test'
+  ...
+# Subtest: توکن خالی برای فهرست مدل‌ها درخواست شبکه‌ای نمی‌زند
+ok 178 - توکن خالی برای فهرست مدل‌ها درخواست شبکه‌ای نمی‌زند
+  ---
+  duration_ms: 1.2751
+  type: 'test'
+  ...
+# Subtest: واژه‌نامه هم از موتور Hugging Face استفاده می‌کند
+ok 179 - واژه‌نامه هم از موتور Hugging Face استفاده می‌کند
+  ---
+  duration_ms: 1.6792
+  type: 'test'
+  ...
+# Subtest: حالت local هرگز به مدل بزرگ درخواست نمی‌زند
+ok 180 - حالت local هرگز به مدل بزرگ درخواست نمی‌زند
+  ---
+  duration_ms: 5.8001
+  type: 'test'
+  ...
+# Subtest: حالت hybrid فقط خط‌های مشکوک را بازبینی می‌کند
+ok 181 - حالت hybrid فقط خط‌های مشکوک را بازبینی می‌کند
+  ---
+  duration_ms: 4.774
+  type: 'test'
+  ...
+# Subtest: اگر همهٔ خط‌ها سالم باشند هیچ درخواست ابری زده نمی‌شود
+ok 182 - اگر همهٔ خط‌ها سالم باشند هیچ درخواست ابری زده نمی‌شود
+  ---
+  duration_ms: 1.6351
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ پراطمینان ولی خراب هم گرفته می‌شود
+ok 183 - ترجمهٔ پراطمینان ولی خراب هم گرفته می‌شود
+  ---
+  duration_ms: 1.3755
+  type: 'test'
+  ...
+# Subtest: خط‌های مشکوک در دسته‌های حداکثر ۴۰تایی فرستاده می‌شوند
+ok 184 - خط‌های مشکوک در دسته‌های حداکثر ۴۰تایی فرستاده می‌شوند
+  ---
+  duration_ms: 313.5304
+  type: 'test'
+  ...
+# Subtest: شکست بازبینی ترجمهٔ محلی را از بین نمی‌برد
+ok 185 - شکست بازبینی ترجمهٔ محلی را از بین نمی‌برد
+  ---
+  duration_ms: 1.1069
+  type: 'test'
+  ...
+# Subtest: خط تکراری بار دوم از کش می‌آید و سرور دوباره صدا زده نمی‌شود
+ok 186 - خط تکراری بار دوم از کش می‌آید و سرور دوباره صدا زده نمی‌شود
+  ---
+  duration_ms: 0.763
+  type: 'test'
+  ...
+# Subtest: خط‌های کش‌شده دوباره برای بازبینی فرستاده نمی‌شوند
+ok 187 - خط‌های کش‌شده دوباره برای بازبینی فرستاده نمی‌شوند
+  ---
+  duration_ms: 0.9971
+  type: 'test'
+  ...
+# Subtest: اگر مدل خطی را جا بیندازد بقیه جابه‌جا نمی‌شوند
+ok 188 - اگر مدل خطی را جا بیندازد بقیه جابه‌جا نمی‌شوند
+  ---
+  duration_ms: 0.927
+  type: 'test'
+  ...
+# Subtest: low confidence alone triggers review, while the chosen threshold is respected
+ok 189 - low confidence alone triggers review, while the chosen threshold is respected
+  ---
+  duration_ms: 7.0827
+  type: 'test'
+  ...
+# Subtest: empty and truncated local drafts remain eligible for repair
+ok 190 - empty and truncated local drafts remain eligible for repair
+  ---
+  duration_ms: 2.4201
+  type: 'test'
+  ...
+# Subtest: duplicate lines use one inference and one review and keep pending IDs
+ok 191 - duplicate lines use one inference and one review and keep pending IDs
+  ---
+  duration_ms: 1.7052
+  type: 'test'
+  ...
+# Subtest: runtime response includes the actual review failure
+ok 192 - runtime response includes the actual review failure
+  ---
+  duration_ms: 2.4332
+  type: 'test'
+  ...
+# Subtest: unsupported language is rejected before model inference
+ok 193 - unsupported language is rejected before model inference
+  ---
+  duration_ms: 1.6678
+  type: 'test'
+  ...
+# Subtest: normalized scores do not vary with output length; legacy token scores convert correctly
+ok 194 - normalized scores do not vary with output length; legacy token scores convert correctly
+  ---
+  duration_ms: 1.7057
+  type: 'test'
+  ...
+# Subtest: cold start polls health and retries translation after readiness
+ok 195 - cold start polls health and retries translation after readiness
+  ---
+  duration_ms: 13.5132
+  type: 'test'
+  ...
+# Subtest: model loading failures retain the diagnostic detail
+ok 196 - model loading failures retain the diagnostic detail
+  ---
+  duration_ms: 7.379
+  type: 'test'
+  ...
+# Subtest: invalid local items and server errors are not accepted as translations
+ok 197 - invalid local items and server errors are not accepted as translations
+  ---
+  duration_ms: 2.2193
+  type: 'test'
+  ...
+# Subtest: review prompts include surrounding context and preserve facts
+ok 198 - review prompts include surrounding context and preserve facts
+  ---
+  duration_ms: 1.9174
+  type: 'test'
+  ...
+# Subtest: number changes trigger review, while Persian digits and separators are equivalent
+ok 199 - number changes trigger review, while Persian digits and separators are equivalent
+  ---
+  duration_ms: 2.3375
+  type: 'test'
+  ...
+# Subtest: large review requests respect both the character and line budget
+ok 200 - large review requests respect both the character and line budget
+  ---
+  duration_ms: 18.1908
+  type: 'test'
+  ...
+# Subtest: switching reviewer shows its own settings without changing translation engine
+ok 201 - switching reviewer shows its own settings without changing translation engine
+  ---
+  duration_ms: 2.4113
+  type: 'test'
+  ...
+# Subtest: local drafts are visible and checkpointed while the reviewer is still pending
+ok 202 - local drafts are visible and checkpointed while the reviewer is still pending
+  ---
+  duration_ms: 15.9145
+  type: 'test'
+  ...
+# Subtest: یکپارچه: سرور واقعی + دروازهٔ اطمینان
+ok 203 - یکپارچه: سرور واقعی + دروازهٔ اطمینان # SKIP سرور محلی اجرا نیست — با python local-server/server.py بالا بیاورید
+  ---
+  duration_ms: 32.5278
+  type: 'test'
+  ...
+# Subtest: یکپارچه: خروجی فارسی نرمال‌شده است (ک/ی و نیم‌فاصله)
+ok 204 - یکپارچه: خروجی فارسی نرمال‌شده است (ک/ی و نیم‌فاصله) # SKIP سرور محلی اجرا نیست
+  ---
+  duration_ms: 6.5034
+  type: 'test'
+  ...
+# Subtest: یکپارچه: خط خالی حفظ می‌شود و مدل را صدا نمی‌زند
+ok 205 - یکپارچه: خط خالی حفظ می‌شود و مدل را صدا نمی‌زند # SKIP سرور محلی اجرا نیست
+  ---
+  duration_ms: 3.463
+  type: 'test'
+  ...
+# Subtest: JSON خالص پارس می‌شود
+ok 206 - JSON خالص پارس می‌شود
+  ---
+  duration_ms: 1.416
+  type: 'test'
+  ...
+# Subtest: کل پاسخ داخل حصار کد پارس می‌شود
+ok 207 - کل پاسخ داخل حصار کد پارس می‌شود
+  ---
+  duration_ms: 0.2373
+  type: 'test'
+  ...
+# Subtest: حصار کد بدون برچسب زبان هم کار می‌کند
+ok 208 - حصار کد بدون برچسب زبان هم کار می‌کند
+  ---
+  duration_ms: 0.1718
+  type: 'test'
+  ...
+# Subtest: مقدمهٔ توضیحی پیش از JSON، دیگر پاسخ را دور نمی‌ریزد
+ok 209 - مقدمهٔ توضیحی پیش از JSON، دیگر پاسخ را دور نمی‌ریزد
+  ---
+  duration_ms: 0.2245
+  type: 'test'
+  ...
+# Subtest: مقدمه پیش از حصار کد
+ok 210 - مقدمه پیش از حصار کد
+  ---
+  duration_ms: 0.2302
+  type: 'test'
+  ...
+# Subtest: موخره پس از JSON
+ok 211 - موخره پس از JSON
+  ---
+  duration_ms: 0.1297
+  type: 'test'
+  ...
+# Subtest: مقدمه و موخره با هم
+ok 212 - مقدمه و موخره با هم
+  ---
+  duration_ms: 0.0949
+  type: 'test'
+  ...
+# Subtest: آکولاد داخل رشتهٔ فارسی شمارش را به‌هم نمی‌زند
+ok 213 - آکولاد داخل رشتهٔ فارسی شمارش را به‌هم نمی‌زند
+  ---
+  duration_ms: 0.0951
+  type: 'test'
+  ...
+# Subtest: گیومهٔ فرارداده‌شده داخل رشته درست رد می‌شود
+ok 214 - گیومهٔ فرارداده‌شده داخل رشته درست رد می‌شود
+  ---
+  duration_ms: 0.1064
+  type: 'test'
+  ...
+# Subtest: آرایهٔ سطح‌بالا هم استخراج می‌شود
+ok 215 - آرایهٔ سطح‌بالا هم استخراج می‌شود
+  ---
+  duration_ms: 0.1684
+  type: 'test'
+  ...
+# Subtest: firstBalancedJson فقط اولین شیء کامل را برمی‌دارد
+ok 216 - firstBalancedJson فقط اولین شیء کامل را برمی‌دارد
+  ---
+  duration_ms: 0.1418
+  type: 'test'
+  ...
+# Subtest: متن بدون هیچ JSON، undefined می‌دهد
+ok 217 - متن بدون هیچ JSON، undefined می‌دهد
+  ---
+  duration_ms: 0.077
+  type: 'test'
+  ...
+# Subtest: پاسخ خالی undefined می‌دهد
+ok 218 - پاسخ خالی undefined می‌دهد
+  ---
+  duration_ms: 0.1808
+  type: 'test'
+  ...
+# Subtest: JSON ناتمام (بریده‌شده) undefined می‌دهد
+ok 219 - JSON ناتمام (بریده‌شده) undefined می‌دهد
+  ---
+  duration_ms: 0.0725
+  type: 'test'
+  ...
+# Subtest: بریدگی به‌خاطر سقف توکن، پیام مخصوص خودش را دارد
+ok 220 - بریدگی به‌خاطر سقف توکن، پیام مخصوص خودش را دارد
+  ---
+  duration_ms: 0.394
+  type: 'test'
+  ...
+# Subtest: Gemini با MAX_TOKENS بزرگ هم همان پیام را می‌گیرد
+ok 221 - Gemini با MAX_TOKENS بزرگ هم همان پیام را می‌گیرد
+  ---
+  duration_ms: 1.1877
+  type: 'test'
+  ...
+# Subtest: پاسخ نامعتبر، آغاز متن را در پیام نشان می‌دهد
+ok 222 - پاسخ نامعتبر، آغاز متن را در پیام نشان می‌دهد
+  ---
+  duration_ms: 0.1794
+  type: 'test'
+  ...
+# Subtest: پیام خطای JSONِ خراب کوتاه می‌ماند و کل پاسخ را تف نمی‌کند
+ok 223 - پیام خطای JSONِ خراب کوتاه می‌ماند و کل پاسخ را تف نمی‌کند
+  ---
+  duration_ms: 0.4466
+  type: 'test'
+  ...
+# Subtest: پاسخ موفق هرگز خطا نمی‌دهد
+ok 224 - پاسخ موفق هرگز خطا نمی‌دهد
+  ---
+  duration_ms: 0.1764
+  type: 'test'
+  ...
+# Subtest: پیام سهمیهٔ سرویس عیناً نشان داده می‌شود، نه «JSON نبود»
+ok 225 - پیام سهمیهٔ سرویس عیناً نشان داده می‌شود، نه «JSON نبود»
+  ---
+  duration_ms: 0.2777
+  type: 'test'
+  ...
+# Subtest: پیام سرویس کامل می‌آید و وسطش بریده نمی‌شود
+ok 226 - پیام سرویس کامل می‌آید و وسطش بریده نمی‌شود
+  ---
+  duration_ms: 0.1123
+  type: 'test'
+  ...
+# Subtest: امتناع مدل هم همان مسیر را می‌رود
+ok 227 - امتناع مدل هم همان مسیر را می‌رود
+  ---
+  duration_ms: 0.1127
+  type: 'test'
+  ...
+# Subtest: متنی که آثار JSON دارد، همچنان «JSON معتبر نبود» می‌گیرد
+ok 228 - متنی که آثار JSON دارد، همچنان «JSON معتبر نبود» می‌گیرد
+  ---
+  duration_ms: 0.092
+  type: 'test'
+  ...
+# Subtest: پیام سرویسِ خیلی بلند هم کوتاه می‌شود
+ok 229 - پیام سرویسِ خیلی بلند هم کوتاه می‌شود
+  ---
+  duration_ms: 0.1355
+  type: 'test'
+  ...
+# Subtest: خط دومِ تک‌کلمه‌ای متعادل می‌شود
+ok 230 - خط دومِ تک‌کلمه‌ای متعادل می‌شود
+  ---
+  duration_ms: 0.6631
+  type: 'test'
+  ...
+# Subtest: ترتیب و تعداد کلمه‌ها دست‌نخورده می‌ماند
+ok 231 - ترتیب و تعداد کلمه‌ها دست‌نخورده می‌ماند
+  ---
+  duration_ms: 0.5563
+  type: 'test'
+  ...
+# Subtest: هیچ خطی از عرض مجاز بیرون نمی‌زند
+ok 232 - هیچ خطی از عرض مجاز بیرون نمی‌زند
+  ---
+  duration_ms: 0.0963
+  type: 'test'
+  ...
+# Subtest: خط اول هرگز کاملاً خالی نمی‌شود
+ok 233 - خط اول هرگز کاملاً خالی نمی‌شود
+  ---
+  duration_ms: 0.8855
+  type: 'test'
+  ...
+# Subtest: چیدمان از قبل متعادل، بدتر نمی‌شود
+ok 234 - چیدمان از قبل متعادل، بدتر نمی‌شود
+  ---
+  duration_ms: 0.2047
+  type: 'test'
+  ...
+# Subtest: layoutPages همچنان همهٔ کلمه‌ها را نگه می‌دارد و دو خط بیشتر نمی‌شود
+ok 235 - layoutPages همچنان همهٔ کلمه‌ها را نگه می‌دارد و دو خط بیشتر نمی‌شود
+  ---
+  duration_ms: 0.5044
+  type: 'test'
+  ...
+# Subtest: متعادل‌سازی باعث نمی‌شود صفحه‌ای خط خالی بگیرد
+ok 236 - متعادل‌سازی باعث نمی‌شود صفحه‌ای خط خالی بگیرد
+  ---
+  duration_ms: 0.1455
+  type: 'test'
+  ...
+# Subtest: toGeminiSchema نوع‌ها را به شکل OpenAPI بزرگ تبدیل می‌کند
+ok 237 - toGeminiSchema نوع‌ها را به شکل OpenAPI بزرگ تبدیل می‌کند
+  ---
+  duration_ms: 5.2994
+  type: 'test'
+  ...
+# Subtest: toGeminiSchema کلید additionalProperties را حذف می‌کند
+ok 238 - toGeminiSchema کلید additionalProperties را حذف می‌کند
+  ---
+  duration_ms: 1.2897
+  type: 'test'
+  ...
+# Subtest: toGeminiSchema برای ورودی نامعتبر null می‌دهد
+ok 239 - toGeminiSchema برای ورودی نامعتبر null می‌دهد
+  ---
+  duration_ms: 1.3428
+  type: 'test'
+  ...
+# Subtest: toGeminiSchema فهرست required را نگه می‌دارد
+ok 240 - toGeminiSchema فهرست required را نگه می‌دارد
+  ---
+  duration_ms: 1.7879
+  type: 'test'
+  ...
+# Subtest: اسکیمای ترجمه id-محور است و درست تبدیل می‌شود
+ok 241 - اسکیمای ترجمه id-محور است و درست تبدیل می‌شود
+  ---
+  duration_ms: 1.0623
+  type: 'test'
+  ...
+# Subtest: translateLocal متن و امتیاز اطمینان را برمی‌گرداند
+ok 242 - translateLocal متن و امتیاز اطمینان را برمی‌گرداند
+  ---
+  duration_ms: 1.5255
+  type: 'test'
+  ...
+# Subtest: translateLocal وقتی سرور خاموش است پیام فارسی روشن می‌دهد
+ok 243 - translateLocal وقتی سرور خاموش است پیام فارسی روشن می‌دهد
+  ---
+  duration_ms: 2.5902
+  type: 'test'
+  ...
+# Subtest: translateLocal اگر تعداد خروجی با ورودی نخواند خطا می‌دهد
+ok 244 - translateLocal اگر تعداد خروجی با ورودی نخواند خطا می‌دهد
+  ---
+  duration_ms: 1.2857
+  type: 'test'
+  ...
+# Subtest: translateLocal خطای HTTP را گزارش می‌کند
+ok 245 - translateLocal خطای HTTP را گزارش می‌کند
+  ---
+  duration_ms: 1.117
+  type: 'test'
+  ...
+# Subtest: checkLocalServer وضعیت آماده بودن مدل را برمی‌گرداند
+ok 246 - checkLocalServer وضعیت آماده بودن مدل را برمی‌گرداند
+  ---
+  duration_ms: 0.8979
+  type: 'test'
+  ...
+# Subtest: checkLocalServer نبودِ سرور را خطا می‌دهد
+ok 247 - checkLocalServer نبودِ سرور را خطا می‌دهد
+  ---
+  duration_ms: 0.7219
+  type: 'test'
+  ...
+# Subtest: آشغالِ پراطمینان را می‌گیرد — همان که دروازهٔ conf از دست داد
+ok 248 - آشغالِ پراطمینان را می‌گیرد — همان که دروازهٔ conf از دست داد
+  ---
+  duration_ms: 3.4947
+  type: 'test'
+  ...
+# Subtest: «زیر کاپوت» به‌عنوان اصطلاح تحت‌اللفظی گرفته می‌شود
+ok 249 - «زیر کاپوت» به‌عنوان اصطلاح تحت‌اللفظی گرفته می‌شود
+  ---
+  duration_ms: 0.5742
+  type: 'test'
+  ...
+# Subtest: «زیر اتوبوس» گرفته می‌شود
+ok 250 - «زیر اتوبوس» گرفته می‌شود
+  ---
+  duration_ms: 0.1836
+  type: 'test'
+  ...
+# Subtest: That is sick → «مریض» گرفته می‌شود
+ok 251 - That is sick → «مریض» گرفته می‌شود
+  ---
+  duration_ms: 0.3893
+  type: 'test'
+  ...
+# Subtest: deploy → «گسترش می‌دهید» گرفته می‌شود
+ok 252 - deploy → «گسترش می‌دهید» گرفته می‌شود
+  ---
+  duration_ms: 0.1609
+  type: 'test'
+  ...
+# Subtest: ناسازگاری ضمیر گرفته می‌شود
+ok 253 - ناسازگاری ضمیر گرفته می‌شود
+  ---
+  duration_ms: 0.1569
+  type: 'test'
+  ...
+# Subtest: تکرار کلمه گرفته می‌شود
+ok 254 - تکرار کلمه گرفته می‌شود
+  ---
+  duration_ms: 0.1705
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ فنی سالم مشکوک نیست
+ok 255 - ترجمهٔ فنی سالم مشکوک نیست
+  ---
+  duration_ms: 0.1191
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ سالم دیگر مشکوک نیست
+ok 256 - ترجمهٔ سالم دیگر مشکوک نیست
+  ---
+  duration_ms: 0.1208
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ محاوره‌ای درست مشکوک نیست
+ok 257 - ترجمهٔ محاوره‌ای درست مشکوک نیست
+  ---
+  duration_ms: 0.2489
+  type: 'test'
+  ...
+# Subtest: جملهٔ بلند و روان مشکوک نیست
+ok 258 - جملهٔ بلند و روان مشکوک نیست
+  ---
+  duration_ms: 0.128
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ خالی همیشه مشکوک است
+ok 259 - ترجمهٔ خالی همیشه مشکوک است
+  ---
+  duration_ms: 0.1178
+  type: 'test'
+  ...
+# Subtest: خروجی انگلیسی مشکوک است
+ok 260 - خروجی انگلیسی مشکوک است
+  ---
+  duration_ms: 0.2581
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ خیلی کوتاه نسبت به مبدأ مشکوک است
+ok 261 - ترجمهٔ خیلی کوتاه نسبت به مبدأ مشکوک است
+  ---
+  duration_ms: 0.0901
+  type: 'test'
+  ...
+# Subtest: نام خاص لاتین تکی باعث flag نمی‌شود
+ok 262 - نام خاص لاتین تکی باعث flag نمی‌شود
+  ---
+  duration_ms: 0.0922
+  type: 'test'
+  ...
+# Subtest: confidence فقط سیگنال کمکی است نه تعیین‌کننده
+ok 263 - confidence فقط سیگنال کمکی است نه تعیین‌کننده
+  ---
+  duration_ms: 0.1106
+  type: 'test'
+  ...
+# Subtest: دلایل تکراری حذف می‌شوند
+ok 264 - دلایل تکراری حذف می‌شوند
+  ---
+  duration_ms: 0.6502
+  type: 'test'
+  ...
+# Subtest: حذف عدد یک خطای قطعی است
+ok 265 - حذف عدد یک خطای قطعی است
+  ---
+  duration_ms: 0.141
+  type: 'test'
+  ...
+# Subtest: نفی باید در ترجمه حفظ شود
+ok 266 - نفی باید در ترجمه حفظ شود
+  ---
+  duration_ms: 0.1314
+  type: 'test'
+  ...
+# Subtest: واژه‌نامهٔ شخصی قید قطعی است
+ok 267 - واژه‌نامهٔ شخصی قید قطعی است
+  ---
+  duration_ms: 0.2121
+  type: 'test'
+  ...
+# Subtest: ۴۲۹ گذرا با تلاش دوباره جبران می‌شود
+ok 268 - ۴۲۹ گذرا با تلاش دوباره جبران می‌شود
+  ---
+  duration_ms: 1010.2818
+  type: 'test'
+  ...
+# Subtest: ۴۲۹ پیاپی بعد از سقفِ تلاش‌ها تسلیم می‌شود، نه بی‌نهایت
+ok 269 - ۴۲۹ پیاپی بعد از سقفِ تلاش‌ها تسلیم می‌شود، نه بی‌نهایت
+  ---
+  duration_ms: 3005.7855
+  type: 'test'
+  ...
+# Subtest: کلید نامعتبر (۴۰۱) دوباره تلاش نمی‌شود
+ok 270 - کلید نامعتبر (۴۰۱) دوباره تلاش نمی‌شود
+  ---
+  duration_ms: 1.2591
+  type: 'test'
+  ...
+# Subtest: اعتبار ناکافی (۴۰۲) دوباره تلاش نمی‌شود
+ok 271 - اعتبار ناکافی (۴۰۲) دوباره تلاش نمی‌شود
+  ---
+  duration_ms: 0.8164
+  type: 'test'
+  ...
+# Subtest: ساخت واژه‌نامه هم از تلاش مجدد بهره می‌برد
+ok 272 - ساخت واژه‌نامه هم از تلاش مجدد بهره می‌برد
+  ---
+  duration_ms: 1005.5177
+  type: 'test'
+  ...
+# Subtest: ۴۲۹ موتورهای دیگر هم علامت‌گذاری شده است (نمونه: DeepSeek)
+ok 273 - ۴۲۹ موتورهای دیگر هم علامت‌گذاری شده است (نمونه: DeepSeek)
+  ---
+  duration_ms: 1009.3491
+  type: 'test'
+  ...
+# Subtest: Routeway دسته‌های ۲۰ جمله‌ای می‌فرستد تا درخواست کمتری خرج شود
+ok 274 - Routeway دسته‌های ۲۰ جمله‌ای می‌فرستد تا درخواست کمتری خرج شود
+  ---
+  duration_ms: 17.1475
+  type: 'test'
+  ...
+# Subtest: Routeway ترتیبی اجرا می‌شود و هیچ دو درخواستی همپوشانی ندارند
+ok 275 - Routeway ترتیبی اجرا می‌شود و هیچ دو درخواستی همپوشانی ندارند
+  ---
+  duration_ms: 59.6398
+  type: 'test'
+  ...
+# Subtest: سقف روزانهٔ Routeway صف را پس از همان یک درخواست متوقف می‌کند
+ok 276 - سقف روزانهٔ Routeway صف را پس از همان یک درخواست متوقف می‌کند
+  ---
+  duration_ms: 1.1032
+  type: 'test'
+  ...
+# Subtest: درخواست به api.routeway.ai با کلید Bearer و مدل رایگان پیش‌فرض می‌رود
+ok 277 - درخواست به api.routeway.ai با کلید Bearer و مدل رایگان پیش‌فرض می‌رود
+  ---
+  duration_ms: 8.1236
+  type: 'test'
+  ...
+# Subtest: response_format فرستاده نمی‌شود و سقف توکن با نام max_completion_tokens می‌رود
+ok 278 - response_format فرستاده نمی‌شود و سقف توکن با نام max_completion_tokens می‌رود
+  ---
+  duration_ms: 2.0676
+  type: 'test'
+  ...
+# Subtest: ۴۰۰ دوباره فرستاده نمی‌شود (در سهمیهٔ تنگ هر درخواست مهم است)
+ok 279 - ۴۰۰ دوباره فرستاده نمی‌شود (در سهمیهٔ تنگ هر درخواست مهم است)
+  ---
+  duration_ms: 1.478
+  type: 'test'
+  ...
+# Subtest: کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+ok 280 - کلید خالی پیش از هر درخواست شبکه‌ای خطا می‌دهد
+  ---
+  duration_ms: 0.7052
+  type: 'test'
+  ...
+# Subtest: درخواست‌های همزمان با فاصلهٔ یکنواخت و به ترتیب فرستاده می‌شوند
+ok 281 - درخواست‌های همزمان با فاصلهٔ یکنواخت و به ترتیب فرستاده می‌شوند
+  ---
+  duration_ms: 128.9667
+  type: 'test'
+  ...
+# Subtest: مدل پولی (بدون :free) زمان‌بندی و قفل روزانه نمی‌گیرد
+ok 282 - مدل پولی (بدون :free) زمان‌بندی و قفل روزانه نمی‌گیرد
+  ---
+  duration_ms: 1.1414
+  type: 'test'
+  ...
+# Subtest: سقف دقیقه‌ای: به‌اندازهٔ Retry-After صبر و یک بار دوباره تلاش می‌شود
+ok 283 - سقف دقیقه‌ای: به‌اندازهٔ Retry-After صبر و یک بار دوباره تلاش می‌شود
+  ---
+  duration_ms: 207.1836
+  type: 'test'
+  ...
+# Subtest: سقف روزانه: دوباره تلاش نمی‌شود و درخواست بعدی اصلاً فرستاده نمی‌شود
+ok 284 - سقف روزانه: دوباره تلاش نمی‌شود و درخواست بعدی اصلاً فرستاده نمی‌شود
+  ---
+  duration_ms: 1.4488
+  type: 'test'
+  ...
+# Subtest: بدون سرآیند هم پیامِ «per-day» سقف روزانه تشخیص داده می‌شود
+ok 285 - بدون سرآیند هم پیامِ «per-day» سقف روزانه تشخیص داده می‌شود
+  ---
+  duration_ms: 0.8178
+  type: 'test'
+  ...
+# Subtest: زمان آزادشدن از هر سه قالب رایج سرآیند خوانده می‌شود
+ok 286 - زمان آزادشدن از هر سه قالب رایج سرآیند خوانده می‌شود
+  ---
+  duration_ms: 0.5927
+  type: 'test'
+  ...
+# Subtest: بلوک <think> مدل استدلالی پیش از پارس حذف می‌شود
+ok 287 - بلوک <think> مدل استدلالی پیش از پارس حذف می‌شود
+  ---
+  duration_ms: 0.7883
+  type: 'test'
+  ...
+# Subtest: فهرست مدل‌ها فقط مدل‌های رایگان را برمی‌گرداند
+ok 288 - فهرست مدل‌ها فقط مدل‌های رایگان را برمی‌گرداند
+  ---
+  duration_ms: 0.7484
+  type: 'test'
+  ...
+# Subtest: واژه‌نامه هم با Routeway ساخته می‌شود
+ok 289 - واژه‌نامه هم با Routeway ساخته می‌شود
+  ---
+  duration_ms: 0.6647
+  type: 'test'
+  ...
+# Subtest: ترجمهٔ ایستاده بعد از جلو زدن خودکار از محل تازه ادامه می‌یابد
+ok 290 - ترجمهٔ ایستاده بعد از جلو زدن خودکار از محل تازه ادامه می‌یابد
+  ---
+  duration_ms: 718.7626
+  type: 'test'
+  ...
+# Subtest: پیش‌نویس فوری هم محل تازه را می‌پوشاند، حتی بعد از تمام‌شدن پنجرهٔ اولش
+ok 291 - پیش‌نویس فوری هم محل تازه را می‌پوشاند، حتی بعد از تمام‌شدن پنجرهٔ اولش
+  ---
+  duration_ms: 708.5316
+  type: 'test'
+  ...
+# Subtest: با تمام‌شدن سهمیه، موتور اصلی دوباره صدا زده نمی‌شود ولی پیش‌نویس کار می‌کند
+ok 292 - با تمام‌شدن سهمیه، موتور اصلی دوباره صدا زده نمی‌شود ولی پیش‌نویس کار می‌کند
+  ---
+  duration_ms: 708.2715
+  type: 'test'
+  ...
+# Subtest: اگر محل تازه از قبل ترجمه شده باشد، هیچ درخواستی فرستاده نمی‌شود
+ok 293 - اگر محل تازه از قبل ترجمه شده باشد، هیچ درخواستی فرستاده نمی‌شود
+  ---
+  duration_ms: 708.2695
+  type: 'test'
+  ...
+# Subtest: کشیدن نوار (چند جابه‌جایی پشت‌سرهم) فقط یک بار و برای محل نهایی ادامه می‌دهد
+ok 294 - کشیدن نوار (چند جابه‌جایی پشت‌سرهم) فقط یک بار و برای محل نهایی ادامه می‌دهد
+  ---
+  duration_ms: 916.6019
+  type: 'test'
+  ...
+# Subtest: وقتی ترجمهٔ اصلی در جریان است، جلو زدن اجرای دومی راه نمی‌اندازد
+ok 295 - وقتی ترجمهٔ اصلی در جریان است، جلو زدن اجرای دومی راه نمی‌اندازد
+  ---
+  duration_ms: 3849.907
+  type: 'test'
+  ...
+# Subtest: برای seeking و seeked شنوندهٔ capture روی document ثبت می‌شود
+ok 296 - برای seeking و seeked شنوندهٔ capture روی document ثبت می‌شود
+  ---
+  duration_ms: 2.7172
+  type: 'test'
+  ...
+# Subtest: جابه‌جایی ویدیوی پخش‌کننده بی‌درنگ نمایش را تازه می‌کند
+ok 297 - جابه‌جایی ویدیوی پخش‌کننده بی‌درنگ نمایش را تازه می‌کند
+  ---
+  duration_ms: 0.8471
+  type: 'test'
+  ...
+# Subtest: رویداد جابه‌جایی از عنصر دیگری (مثلاً پیش‌نمایش ویدیو) نادیده گرفته می‌شود
+ok 298 - رویداد جابه‌جایی از عنصر دیگری (مثلاً پیش‌نمایش ویدیو) نادیده گرفته می‌شود
+  ---
+  duration_ms: 0.7335
+  type: 'test'
+  ...
+# Subtest: نبودن overlay (پیش از اولین نمایش) خطا نمی‌دهد
+ok 299 - نبودن overlay (پیش از اولین نمایش) خطا نمی‌دهد
+  ---
+  duration_ms: 0.783
+  type: 'test'
+  ...
+# Subtest: تکه‌ای که با کلمهٔ آویزان تمام شود ناتمام تشخیص داده می‌شود
+ok 300 - تکه‌ای که با کلمهٔ آویزان تمام شود ناتمام تشخیص داده می‌شود
+  ---
+  duration_ms: 1.2508
+  type: 'test'
+  ...
+# Subtest: تکهٔ کامل ناتمام تشخیص داده نمی‌شود
+ok 301 - تکهٔ کامل ناتمام تشخیص داده نمی‌شود
+  ---
+  duration_ms: 0.0914
+  type: 'test'
+  ...
+# Subtest: تکه‌های ASR بی‌نقطه به جملهٔ کامل چسبانده می‌شوند
+ok 302 - تکه‌های ASR بی‌نقطه به جملهٔ کامل چسبانده می‌شوند
+  ---
+  duration_ms: 0.7328
+  type: 'test'
+  ...
+# Subtest: نقطه‌گذاری صریح مرز جمله می‌سازد
+ok 303 - نقطه‌گذاری صریح مرز جمله می‌سازد
+  ---
+  duration_ms: 0.1096
+  type: 'test'
+  ...
+# Subtest: مکث طولانی مرز جمله می‌سازد
+ok 304 - مکث طولانی مرز جمله می‌سازد
+  ---
+  duration_ms: 0.091
+  type: 'test'
+  ...
+# Subtest: کلمهٔ نشانه وسط جملهٔ کوتاه مرز نمی‌سازد
+ok 305 - کلمهٔ نشانه وسط جملهٔ کوتاه مرز نمی‌سازد
+  ---
+  duration_ms: 0.0919
+  type: 'test'
+  ...
+# Subtest: کلمهٔ نشانه بعد از جملهٔ کامل و بلند مرز می‌سازد
+ok 306 - کلمهٔ نشانه بعد از جملهٔ کامل و بلند مرز می‌سازد
+  ---
+  duration_ms: 0.1255
+  type: 'test'
+  ...
+# Subtest: جملهٔ خیلی بلند به‌زور شکسته می‌شود
+ok 307 - جملهٔ خیلی بلند به‌زور شکسته می‌شود
+  ---
+  duration_ms: 0.171
+  type: 'test'
+  ...
+# Subtest: هر تکهٔ ورودی دقیقاً یک‌بار در واحدها ظاهر می‌شود
+ok 308 - هر تکهٔ ورودی دقیقاً یک‌بار در واحدها ظاهر می‌شود
+  ---
+  duration_ms: 0.1562
+  type: 'test'
+  ...
+# Subtest: تکه‌های خالی نادیده گرفته می‌شوند
+ok 309 - تکه‌های خالی نادیده گرفته می‌شوند
+  ---
+  duration_ms: 0.2142
+  type: 'test'
+  ...
+# Subtest: مرز نخستِ ترجمه دقیقاً پس از ۲۰٪ واحدها ساخته می‌شود
+ok 310 - مرز نخستِ ترجمه دقیقاً پس از ۲۰٪ واحدها ساخته می‌شود
+  ---
+  duration_ms: 0.2127
+  type: 'test'
+  ...
+# Subtest: برای ویدیوی بزرگ، فاز نخست می‌تواند چند batch موازی داشته باشد
+ok 311 - برای ویدیوی بزرگ، فاز نخست می‌تواند چند batch موازی داشته باشد
+  ---
+  duration_ms: 0.1832
+  type: 'test'
+  ...
+# Subtest: ویدیوی کوتاه دست‌کم یک واحد را پیش از نمایش ترجمه می‌کند
+ok 312 - ویدیوی کوتاه دست‌کم یک واحد را پیش از نمایش ترجمه می‌کند
+  ---
+  duration_ms: 0.0685
+  type: 'test'
+  ...
+# Subtest: ترجمه به تعداد تکه‌ها پخش می‌شود
+ok 313 - ترجمه به تعداد تکه‌ها پخش می‌شود
+  ---
+  duration_ms: 0.3852
+  type: 'test'
+  ...
+# Subtest: پخش هیچ کلمه‌ای را گم یا تکرار نمی‌کند
+ok 314 - پخش هیچ کلمه‌ای را گم یا تکرار نمی‌کند
+  ---
+  duration_ms: 0.0973
+  type: 'test'
+  ...
+# Subtest: پخش ترجیحاً بعد از ویرگول می‌شکند
+ok 315 - پخش ترجیحاً بعد از ویرگول می‌شکند
+  ---
+  duration_ms: 0.1171
+  type: 'test'
+  ...
+# Subtest: یک تکه یعنی بدون تقسیم
+ok 316 - یک تکه یعنی بدون تقسیم
+  ---
+  duration_ms: 0.0602
+  type: 'test'
+  ...
+# Subtest: متن کوتاه‌تر از تعداد تکه‌ها هیچ تکه‌ای را خالی نمی‌گذارد
+ok 317 - متن کوتاه‌تر از تعداد تکه‌ها هیچ تکه‌ای را خالی نمی‌گذارد
+  ---
+  duration_ms: 0.0938
+  type: 'test'
+  ...
+# Subtest: متن تک‌کلمه‌ای روی همهٔ تکه‌ها پخش می‌شود
+ok 318 - متن تک‌کلمه‌ای روی همهٔ تکه‌ها پخش می‌شود
+  ---
+  duration_ms: 0.0764
+  type: 'test'
+  ...
+# Subtest: متن خالی تکه‌های خالی می‌دهد نه undefined
+ok 319 - متن خالی تکه‌های خالی می‌دهد نه undefined
+  ---
+  duration_ms: 0.039
+  type: 'test'
+  ...
+# Subtest: مرزها همیشه صعودی‌اند (تکهٔ منفی یا وارونه ساخته نمی‌شود)
+ok 320 - مرزها همیشه صعودی‌اند (تکهٔ منفی یا وارونه ساخته نمی‌شود)
+  ---
+  duration_ms: 0.0726
+  type: 'test'
+  ...
+# Subtest: local: automatic selection prefers compatible captions over unrelated manual captions
+ok 321 - local: automatic selection prefers compatible captions over unrelated manual captions
+  ---
+  duration_ms: 2.9569
+  type: 'test'
+  ...
+# Subtest: local: explicit incompatible selection is preserved with actionable guidance
+ok 322 - local: explicit incompatible selection is preserved with actionable guidance
+  ---
+  duration_ms: 0.7615
+  type: 'test'
+  ...
+# Subtest: local: unsupported language stops before requests and does not suggest retrying
+ok 323 - local: unsupported language stops before requests and does not suggest retrying
+  ---
+  duration_ms: 1.8034
+  type: 'test'
+  ...
+# Subtest: hybrid: automatic selection prefers compatible captions over unrelated manual captions
+ok 324 - hybrid: automatic selection prefers compatible captions over unrelated manual captions
+  ---
+  duration_ms: 0.634
+  type: 'test'
+  ...
+# Subtest: hybrid: explicit incompatible selection is preserved with actionable guidance
+ok 325 - hybrid: explicit incompatible selection is preserved with actionable guidance
+  ---
+  duration_ms: 0.5857
+  type: 'test'
+  ...
+# Subtest: hybrid: unsupported language stops before requests and does not suggest retrying
+ok 326 - hybrid: unsupported language stops before requests and does not suggest retrying
+  ---
+  duration_ms: 0.567
+  type: 'test'
+  ...
+# Subtest: multilingual engines retain existing track selection and accept non-English tracks
+ok 327 - multilingual engines retain existing track selection and accept non-English tracks
+  ---
+  duration_ms: 1.3036
+  type: 'test'
+  ...
+# Subtest: موتورهای ابری دیگر همچنان چند درخواست را همزمان می‌فرستند
+ok 328 - موتورهای ابری دیگر همچنان چند درخواست را همزمان می‌فرستند
+  ---
+  duration_ms: 60.9289
+  type: 'test'
+  ...
+# Subtest: Gemini runs sequentially and gives the next batch completed Persian context
+ok 329 - Gemini runs sequentially and gives the next batch completed Persian context
+  ---
+  duration_ms: 49.2032
+  type: 'test'
+  ...
+# Subtest: سرور محلی ترتیبی می‌ماند
+ok 330 - سرور محلی ترتیبی می‌ماند
+  ---
+  duration_ms: 33.1127
+  type: 'test'
+  ...
+# Subtest: هیچ جمله‌ای دو بار ترجمه نمی‌شود
+ok 331 - هیچ جمله‌ای دو بار ترجمه نمی‌شود
+  ---
+  duration_ms: 33.2887
+  type: 'test'
+  ...
+# Subtest: هیچ جمله‌ای جا نمی‌ماند
+ok 332 - هیچ جمله‌ای جا نمی‌ماند
+  ---
+  duration_ms: 41.6849
+  type: 'test'
+  ...
+# Subtest: نخستین درخواست کوچک است تا زیرنویس زود دیده شود
+ok 333 - نخستین درخواست کوچک است تا زیرنویس زود دیده شود
+  ---
+  duration_ms: 33.2687
+  type: 'test'
+  ...
+# Subtest: ترجمه از جایی شروع می‌شود که بیننده هست
+ok 334 - ترجمه از جایی شروع می‌شود که بیننده هست
+  ---
+  duration_ms: 207.9635
+  type: 'test'
+  ...
+# Subtest: تعویض ویدیو وسط کار، ترجمه را متوقف می‌کند
+ok 335 - تعویض ویدیو وسط کار، ترجمه را متوقف می‌کند
+  ---
+  duration_ms: 49.6676
+  type: 'test'
+  ...
+# Subtest: manual terms override automatic terms and reject malformed lines
+ok 336 - manual terms override automatic terms and reject malformed lines
+  ---
+  duration_ms: 0.9413
+  type: 'test'
+  ...
+# Subtest: cache identity changes with reviewer model, terminology, text and timings
+ok 337 - cache identity changes with reviewer model, terminology, text and timings
+  ---
+  duration_ms: 6.5588
+  type: 'test'
+  ...
+# Subtest: seeking moves the NEXT batch to the new playhead without duplicating in-flight work
+ok 338 - seeking moves the NEXT batch to the new playhead without duplicating in-flight work
+  ---
+  duration_ms: 0.9114
+  type: 'test'
+  ...
+# Subtest: resuming skips completed units, includes drafts awaiting review, and bounds initial work by time
+ok 339 - resuming skips completed units, includes drafts awaiting review, and bounds initial work by time
+  ---
+  duration_ms: 3.3382
+  type: 'test'
+  ...
+# Subtest: SRT uses sequential indices, milliseconds, delayed timings and bilingual text
+ok 340 - SRT uses sequential indices, milliseconds, delayed timings and bilingual text
+  ---
+  duration_ms: 0.4446
+  type: 'test'
+  ...
+# Subtest: SRT semantic units are deduplicated, paged and never exceed two Persian lines
+ok 341 - SRT semantic units are deduplicated, paged and never exceed two Persian lines
+  ---
+  duration_ms: 0.5308
+  type: 'test'
+  ...
+# Subtest: paging preserves every word, at most two lines per page and the measured width
+ok 342 - paging preserves every word, at most two lines per page and the measured width
+  ---
+  duration_ms: 0.213
+  type: 'test'
+  ...
+1..342
+# tests 342
+# suites 0
+# pass 339
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 8182.1252

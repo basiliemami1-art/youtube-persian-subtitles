@@ -24,3 +24,13 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Local translation server (Python)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Piper voice models (downloaded, ~63MB each)
+local-server/voices/
+local-server/*.log

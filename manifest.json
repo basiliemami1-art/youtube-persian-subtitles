@@ -4,14 +4,24 @@
   "version": "1.0.0",
   "description": "دریافت زیرنویس (CC) ویدیوهای یوتیوب، ترجمه خودکار به فارسی و نمایش هماهنگ روی ویدیو",
   "minimum_chrome_version": "111",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "https://www.youtube.com/*",
     "https://translate.googleapis.com/*",
     "https://api.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*",
     "https://api.deepseek.com/*",
-    "https://openrouter.ai/*"
+    "https://openrouter.ai/*",
+    "https://router.huggingface.co/*",
+    "https://api.inferera.com/*",
+    "https://aihubmix.com/*",
+    "https://api.b.ai/*",
+    "https://codecraftapi.com/*",
+    "https://api.routeway.ai/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -32,15 +42,28 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["content/injected.js"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content/injected.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["content/content.js"],
-      "css": ["content/overlay.css"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content/segmenter.js",
+        "content/workflow.js",
+        "content/transcript.js",
+        "content/content.js"
+      ],
+      "css": [
+        "content/overlay.css"
+      ],
       "run_at": "document_idle"
     }
   ]

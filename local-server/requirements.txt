@@ -1,0 +1,3 @@
+huggingface_hub>=0.34
+ctranslate2>=4.6
+sentencepiece>=0.2
