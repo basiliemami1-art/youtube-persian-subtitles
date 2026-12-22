@@ -27,6 +27,7 @@ import base64
 from collections import OrderedDict
 import json
 import importlib.util
+import ipaddress
 import logging
 import os
 import re
@@ -35,7 +36,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 
 # گفتار فارسی اختیاری است: اگر piper-tts نصب نباشد سرور فقط ترجمه می‌کند
 # و افزونه دکمهٔ دوبله را غیرفعال نشان می‌دهد.
@@ -278,6 +279,30 @@ ENGINE = Translator()
 # ---------------------------------------------------------------- http layer
 
 
+TEST_ORIGINS = {
+    "http://127.0.0.1", "http://localhost",
+    "http://127.0.0.1:8766", "http://localhost:8766",
+}
+
+
+def origin_allowed(origin: str) -> bool:
+    """فقط خود افزونه و صفحهٔ آزمون localhost."""
+    return origin.startswith("chrome-extension://") or origin in TEST_ORIGINS
+
+
+def host_allowed(host: str) -> bool:
+    """localhost یا نشانی IP. نام دامنه یعنی DNS rebinding: سایتی که دامنه‌اش را
+    به 127.0.0.1 برگردانده تا مرورگر سرور محلی را هم‌مبدأ آن بداند."""
+    try:
+        name = urlsplit("//" + host).hostname or ""
+        if name == "localhost":
+            return True
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return False
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "quickmt-en-fa/1.0"
     protocol_version = "HTTP/1.1"
@@ -289,18 +314,38 @@ class Handler(BaseHTTPRequestHandler):
     # --- helpers
 
     def _cors(self) -> None:
-        # فقط خود افزونه و ابزار آزمون localhost مجازند. CORS باز به هر سایت
-        # اجازه می‌داد CPU/GPU و موتور گفتار محلی کاربر را بی‌اجازه مصرف کند.
         origin = self.headers.get("Origin", "")
-        if origin.startswith("chrome-extension://") or origin in {
-            "http://127.0.0.1", "http://localhost",
-            "http://127.0.0.1:8766", "http://localhost:8766",
-        }:
+        if origin_allowed(origin):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Max-Age", "86400")
+
+    def _refused(self) -> bool:
+        """درخواست سایت‌های دیگر را پیش از هر کاری رد می‌کند.
+
+        CORS فقط نمی‌گذارد سایت پاسخ را بخواند؛ خود درخواست اجرا می‌شد و هر صفحهٔ
+        باز می‌توانست CPU/GPU و موتور گفتار کاربر را به کار بگیرد. درخواستِ بدون
+        Origin (curl، نوار نشانی) مجاز است، مگر مرورگر آن را بین‌سایتی اعلام کند؛
+        مثل <audio src="http://127.0.0.1:8765/speak.wav?...">.
+        """
+        origin = self.headers.get("Origin")
+        if origin is None:
+            site = self.headers.get("Sec-Fetch-Site", "")
+            allowed = site not in ("cross-site", "same-site")
+        else:
+            allowed = origin_allowed(origin)
+        if allowed and host_allowed(self.headers.get("Host", "")):
+            return False
+        # بدنه را دور بریز؛ بستن اتصال با بدنهٔ خوانده‌نشده روی ویندوز گاهی خودِ
+        # پاسخ ۴۰۳ را هم از بین می‌برد. بدنهٔ خیلی بزرگ ارزش خواندن ندارد.
+        self.close_connection = True
+        length = self.headers.get("Content-Length", "")
+        if length.isdigit():
+            self.rfile.read(min(int(length), 64 * 1024))
+        self._send(403, {"ok": False, "error": "this origin is not allowed"})
+        return True
 
     def _send(self, code: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -336,12 +381,16 @@ class Handler(BaseHTTPRequestHandler):
     # --- routes
 
     def do_OPTIONS(self) -> None:  # noqa: N802
+        if self._refused():
+            return
         self.send_response(204)
         self._cors()
         self.send_header("Content-Length", "0")
         self.end_headers()
 
     def do_GET(self) -> None:  # noqa: N802
+        if self._refused():
+            return
         path, _, query = self.path.partition("?")
         path = path.rstrip("/")
 
@@ -404,6 +453,8 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"ok": False, "error": "not found"})
 
     def do_POST(self) -> None:  # noqa: N802
+        if self._refused():
+            return
         path = self.path.partition("?")[0].rstrip("/")
         if path == "/speak":
             self._handle_speak()

@@ -1,4 +1,5 @@
 """Offline regression tests: python -m unittest discover -s tests -p 'test_*.py'."""
+import http.client
 import json
 from pathlib import Path
 import sys
@@ -138,6 +139,39 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body['confidenceScale'], 'ct2-length-normalized-v1')
         self.assertEqual(len(body['translations']), 2)
+
+    def status(self, method, path, body=None, **headers):
+        connection = http.client.HTTPConnection('127.0.0.1', self.httpd.server_port, timeout=2)
+        try:
+            connection.request(method, path, body, {k.replace('_', '-'): v for k, v in headers.items()})
+            response = connection.getresponse()
+            response.read()
+            return response.status
+        finally:
+            connection.close()
+
+    def test_other_websites_cannot_make_the_server_work(self):
+        body = json.dumps({'lines': ['hello']})
+        # text/plain از CORS preflight رد می‌شود، پس فقط خود سرور می‌تواند جلویش را بگیرد
+        for origin in ('https://evil.example', 'null', 'http://localhost.evil.example', 'http://127.0.0.1:3000'):
+            self.assertEqual(self.status('POST', '/translate', body, Origin=origin, Content_Type='text/plain'), 403, origin)
+            self.assertEqual(self.status('POST', '/speak', body, Origin=origin), 403, origin)
+            self.assertEqual(self.status('OPTIONS', '/translate', Origin=origin), 403, origin)
+            self.assertEqual(self.status('GET', '/health', Origin=origin), 403, origin)
+        self.assertEqual(self.status('GET', '/speak.wav?text=a', Sec_Fetch_Site='cross-site'), 403)
+        self.engine._translator.translate_batch.assert_not_called()
+
+    def test_dns_rebinding_host_is_refused(self):
+        self.assertEqual(self.status('GET', '/health', Host='evil.example:8765'), 403)
+        self.assertEqual(self.status('GET', '/health', Host='evil.example:8765', Sec_Fetch_Site='same-origin'), 403)
+        for host in ('localhost:8765', '127.0.0.1:8765', '[::1]:8765'):
+            self.assertEqual(self.status('GET', '/health', Host=host), 200, host)
+
+    def test_the_extension_and_the_address_bar_still_work(self):
+        body = json.dumps({'lines': ['hello']})
+        self.assertEqual(self.status('POST', '/translate', body, Origin='chrome-extension://abc'), 200)
+        self.assertEqual(self.status('OPTIONS', '/translate', Origin='chrome-extension://abc'), 204)
+        self.assertEqual(self.status('GET', '/health', Sec_Fetch_Site='none'), 200)
 
 
 if __name__ == '__main__':

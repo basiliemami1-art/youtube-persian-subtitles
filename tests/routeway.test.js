@@ -147,6 +147,7 @@ test('کلید خالی پیش از هر درخواست شبکه‌ای خطا �
 test('درخواست‌های همزمان با فاصلهٔ یکنواخت و به ترتیب فرستاده می‌شوند', async () => {
   const { sandbox, calls } = load(() => ok({ translations: [{ id: 1, text: 'ترجمه' }] }));
 
+  const startedAt = Date.now();
   await Promise.all([
     sandbox.handleTranslateBatch({ ...BASE, texts: ['one'] }),
     sandbox.handleTranslateBatch({ ...BASE, texts: ['two'] }),
@@ -154,9 +155,11 @@ test('درخواست‌های همزمان با فاصلهٔ یکنواخت و �
   ]);
 
   assert.strictEqual(calls.length, 3);
+  // نوبت‌ها از شروع حساب می‌شوند، نه از درخواست قبلی: روی رایانهٔ شلوغ یک تایمر
+  // دیر می‌رسد و فاصله‌اش تا بعدی کوتاه می‌شود، ولی هیچ درخواستی نباید زود برود.
   for (let i = 1; i < calls.length; i++) {
-    const gap = calls[i].at - calls[i - 1].at;
-    assert.ok(gap >= 50, 'فاصلهٔ درخواست ' + i + ' فقط ' + gap + 'ms بود');
+    const elapsed = calls[i].at - startedAt;
+    assert.ok(elapsed >= i * 60 - 5, 'درخواست ' + i + ' زود رفت: ' + elapsed + 'ms');
   }
 });
 

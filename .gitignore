@@ -34,3 +34,6 @@ venv/
 # Piper voice models (downloaded, ~63MB each)
 local-server/voices/
 local-server/*.log
+
+# Saved test output
+test-baseline.txt
